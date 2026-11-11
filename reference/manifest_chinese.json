@@ -1,0 +1,20 @@
+[
+  {
+    "file": "papers\\Chinese\\02_语音深度伪造及其检测技术研究进展.pdf",
+    "status": "downloaded",
+    "bytes": 2399782,
+    "sha256": "5e8ca741698f9d928a1067318eba88d3088409f0ff0663c70f2143329b69cc87"
+  },
+  {
+    "file": "papers\\Chinese\\03_深度伪造及其取证技术综述.pdf",
+    "status": "downloaded",
+    "bytes": 1896595,
+    "sha256": "4b496d312d98c6a183a08a4fc59eea27fd2f05a79e8def0f1b2514d0f554a7b7"
+  },
+  {
+    "file": "papers\\Chinese\\04_深度伪造语音检测技术研究综述.pdf",
+    "status": "downloaded",
+    "bytes": 465825,
+    "sha256": "fd6aefe4b052a47bf542047d64bbeba4762f591bbee47bc1a68be2f9caacf1fa"
+  }
+]

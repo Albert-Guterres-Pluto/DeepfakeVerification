@@ -38,3 +38,13 @@ outputs/
 .DS_Store
 Thumbs.db
 *.log
+
+# Packaging and local tooling
+*.egg-info/
+build/
+.codeartsdoer/
+
+# Downloaded reference material (keep indexes and download scripts)
+reference/papers/**/*.pdf
+reference/tools/source/
+reference/tools/pages/

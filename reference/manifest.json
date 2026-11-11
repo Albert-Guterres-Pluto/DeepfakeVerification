@@ -1,0 +1,106 @@
+[
+  {
+    "file": "papers/01_FaceForensicsPlusPlus_2019.pdf",
+    "url": "https://arxiv.org/pdf/1901.08971",
+    "resolved_url": "https://arxiv.org/pdf/1901.08971",
+    "status": "downloaded",
+    "bytes": 7035817,
+    "sha256": "3ef0c262246bb784dc7665f237d44d99931aaf30e7fe3253a55bde378139de7d"
+  },
+  {
+    "file": "papers/02_Audio_Deepfake_Detection_Survey_2023.pdf",
+    "url": "https://arxiv.org/pdf/2308.14970",
+    "resolved_url": "https://arxiv.org/pdf/2308.14970",
+    "status": "downloaded",
+    "bytes": 1777618,
+    "sha256": "8edfcf0988d61e8759c0f6b7db18d8164731349a2db0f7f996d242ce6bcf8506"
+  },
+  {
+    "file": "papers/03_FakeAVCeleb_2021.pdf",
+    "url": "https://arxiv.org/pdf/2108.05080",
+    "resolved_url": "https://arxiv.org/pdf/2108.05080",
+    "status": "downloaded",
+    "bytes": 1706216,
+    "sha256": "3bd4575c6a091419dde92ec6467f05128960899924f92cd8c7cc2d67cdb537ff"
+  },
+  {
+    "file": "papers/04_AASIST_2022.pdf",
+    "url": "https://arxiv.org/pdf/2110.01200",
+    "resolved_url": "https://arxiv.org/pdf/2110.01200",
+    "status": "downloaded",
+    "bytes": 693390,
+    "sha256": "c1c55611ba6bb0f1e89abeac4f585993dc878332346c4239fb9f18ae5b3fc65e"
+  },
+  {
+    "file": "tools/source/AASIST.zip",
+    "url": "https://codeload.github.com/clovaai/aasist/zip/refs/heads/main",
+    "resolved_url": "https://codeload.github.com/clovaai/aasist/zip/refs/heads/main",
+    "status": "downloaded",
+    "bytes": 1489865,
+    "sha256": "a806c2c8097673bc982afb967dbbf7d170e23385e3dec21e8ee53eb3d1a39875"
+  },
+  {
+    "file": "tools/source/DeepfakeBench.zip",
+    "url": "https://codeload.github.com/SCLBD/DeepfakeBench/zip/refs/heads/main",
+    "resolved_url": "https://codeload.github.com/SCLBD/DeepfakeBench/zip/refs/heads/main",
+    "status": "downloaded",
+    "bytes": 1810062,
+    "sha256": "75224342df964506f0fd862e742c1e09f0d98f4846147f0a50bef8e057a0bfb7"
+  },
+  {
+    "file": "tools/pages/Resemble_Detect.html",
+    "url": "https://docs.resemble.ai/detect",
+    "resolved_url": "https://docs.resemble.ai/detect",
+    "status": "downloaded",
+    "bytes": 234897,
+    "sha256": "e5a70309576cef232e610f258f04f650b660e3e163f7b29e766d34bb3333ac9c"
+  },
+  {
+    "file": "tools/pages/Resemble_Platform.html",
+    "url": "https://app.resemble.ai/",
+    "resolved_url": "https://app.resemble.ai/",
+    "status": "downloaded",
+    "bytes": 66252,
+    "sha256": "9b95ddf23e0a63de65f546931d3a5d212be9bca6be290fa8407280133e3bd7bd"
+  },
+  {
+    "file": "tools/pages/Reality_Defender.html",
+    "url": "https://www.realitydefender.com/platform/technology",
+    "resolved_url": "https://www.realitydefender.com/platform/technology",
+    "status": "downloaded",
+    "bytes": 2599245,
+    "sha256": "b9897af411c92c36eeb32924ef72de583fba939c29cd94b7448e9af213c25ac9"
+  },
+  {
+    "file": "tools/pages/Reality_Defender_Walkthrough.html",
+    "url": "https://www.realitydefender.com/insights/how-to-detect-deepfakes-with-reality-defenders-web-application",
+    "resolved_url": "https://www.realitydefender.com/insights/how-to-detect-deepfakes-with-reality-defenders-web-application",
+    "status": "downloaded",
+    "bytes": 1364288,
+    "sha256": "a9e29b1570e2bb59da83ef24ee75ca52a11ed861b227e75ddd3a65aeff3aa292"
+  },
+  {
+    "file": "tools/pages/Hive_Demo.html",
+    "url": "https://thehive.ai/demos/ai-generated-content-detection",
+    "resolved_url": "https://thehive.ai/demos/ai-generated-content-detection",
+    "status": "downloaded",
+    "bytes": 9927,
+    "sha256": "8f443c6c28545ec92582a9ca179722b29a3fdff537f89bec3ecdb3537d57c240"
+  },
+  {
+    "file": "tools/pages/CodeArts_Download.html",
+    "url": "https://codearts.huaweicloud.com/download.html",
+    "resolved_url": "https://codearts.huaweicloud.com/download.html",
+    "status": "downloaded",
+    "bytes": 178005,
+    "sha256": "9c1048bcb92f147276fa1dad6bf05cdb0f3e817996a7b44865981cfc6f549ea2"
+  },
+  {
+    "file": "tools/pages/Huawei_Skills.html",
+    "url": "https://skills.huaweicloud.com/",
+    "resolved_url": "https://skills.huaweicloud.com/",
+    "status": "downloaded",
+    "bytes": 5003,
+    "sha256": "d3c058b3bebb1ad774c9ff942a847a018a87d36f141abca9035c1a8111982122"
+  }
+]
