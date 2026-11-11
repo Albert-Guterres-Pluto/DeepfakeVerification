@@ -1,0 +1,28 @@
+# CODEOWNERS
+#
+# TODO: 把下面三个占位符换成真实的 GitHub 用户名，否则 GitHub 会忽略本文件，
+#       "必须由 owner 审核"不会生效。
+#       A = 检测线，B = 云平台线（兼合并），C = 产品演示线
+#
+# 注意：GitHub 无法表达"三人中两人同意"。本文件只能做到"改动必须经过对应 owner 审核"；
+#       "公共文件需两人同意"是团队约定，靠人执行，不靠机器强制。
+
+*                       @TODO-B
+
+# 公共文件：谁都可以改，但必须有 owner 审核
+/contracts/             @TODO-A @TODO-B @TODO-C
+/AGENTS.md              @TODO-A @TODO-B @TODO-C
+/.github/               @TODO-B
+
+# A 检测线
+/modelarts/             @TODO-A
+/eval/                  @TODO-A
+
+# B 云平台线
+/backend/               @TODO-B
+/deploy/                @TODO-B
+/functiongraph/         @TODO-B
+
+# C 产品演示线
+/frontend/              @TODO-C
+/docs/                  @TODO-C

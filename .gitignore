@@ -38,3 +38,14 @@ outputs/
 .DS_Store
 Thumbs.db
 *.log
+
+# Office / WPS lock files (~$xxx.docx)
+~$*
+
+# CodeArts Doer local index and session state
+.codeartsdoer/
+
+# Local runtime artifacts
+*.sqlite
+*.db
+.local/

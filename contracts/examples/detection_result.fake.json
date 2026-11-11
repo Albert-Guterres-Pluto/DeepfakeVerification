@@ -1,0 +1,34 @@
+{
+  "case_id": "demo-20261111-0001",
+  "contract_version": "1.0",
+  "status": "done",
+  "modality": "av",
+  "stages": [
+    { "code": "UPLOAD", "state": "done", "ms": 820, "note": "对象存储直传完成" },
+    { "code": "DEMUX", "state": "done", "ms": 1340, "note": "抽出 1 条音轨 + 90 帧" },
+    { "code": "INFER", "state": "done", "ms": 2100, "note": "第 1 周为假结果" },
+    { "code": "FUSION", "state": "done", "ms": 120, "note": "两条证据，加权 0.87" },
+    { "code": "SIGN", "state": "done", "ms": 300, "note": "报告已落库" }
+  ],
+  "result": {
+    "label": "fake",
+    "score": 0.87,
+    "threshold": 0.5,
+    "evidence": [
+      {
+        "code": "AV_SYNC_MISMATCH",
+        "severity": 0.8,
+        "start_ms": 12000,
+        "end_ms": 15400
+      },
+      {
+        "code": "SPEC_ANOMALY",
+        "severity": 0.6,
+        "start_ms": 8000,
+        "end_ms": 9000
+      }
+    ],
+    "message": "检测到可疑合成痕迹，建议挂断后回拨本人号码核实",
+    "disclaimer": "本结果仅供参考，不能作为判断对方身份的依据。"
+  }
+}

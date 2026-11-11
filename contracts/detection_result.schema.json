@@ -1,0 +1,167 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "detection_result.schema.json",
+  "title": "DetectionResult",
+  "description": "冒充熟人诈骗音视频伪造检测的返回格式。用法见 contracts/README.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "contract_version", "status", "modality", "stages"],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "本次鉴别唯一标识，前端用它查询历史和导出报告"
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["queued", "running", "done", "failed"]
+    },
+    "modality": {
+      "type": "string",
+      "enum": ["audio", "video", "av"],
+      "description": "本次实际检测的模态。只有音频就填 audio，不要为了好看填 av"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "description": "五阶段固定顺序：UPLOAD, DEMUX, INFER, FUSION, SIGN。进度条只读这里的状态，不读定时器",
+      "items": { "$ref": "#/definitions/stage" }
+    },
+    "result": { "$ref": "#/definitions/result" },
+    "error": { "$ref": "#/definitions/error" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "done" } }, "required": ["status"] },
+      "then": { "required": ["result"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "failed" } }, "required": ["status"] },
+      "then": { "required": ["error"] }
+    }
+  ],
+  "definitions": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "state"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": ["UPLOAD", "DEMUX", "INFER", "FUSION", "SIGN"]
+        },
+        "state": {
+          "type": "string",
+          "enum": ["pending", "running", "done", "failed", "skipped"]
+        },
+        "ms": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "本阶段耗时（毫秒）。未完成时为 null"
+        },
+        "note": {
+          "type": "string",
+          "description": "给人看的备注，例如“跳过视频轨，仅音频”"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "score", "threshold", "evidence", "message", "disclaimer"],
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": ["fake", "real", "unknown"],
+          "description": "unknown = 无法判定（文件损坏、模态不支持、推理失败）。不允许把失败伪装成 real"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "伪造概率 P(fake)，不是“置信度”。0.5 表示无倾向"
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "判定阈值，通常是 0.5。label 由 score >= threshold 推导，前端不要自己判"
+        },
+        "evidence": {
+          "type": "array",
+          "description": "可疑点列表，可为空数组（表示未发现）。中文文案由前端按 evidence_codes.json 渲染",
+          "items": { "$ref": "#/definitions/evidence" }
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一句话结论 + 建议动作，例如“建议挂断后回拨本人号码核实”"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "免责声明，必须常驻。不允许前端自己拼，也不允许省略"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "必须出现在 evidence_codes.json 里，否则前端渲染不出来"
+        },
+        "severity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "该证据的强度，用于排序和颜色深浅"
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "可疑片段起点（毫秒）。整体性证据可省略"
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "可疑片段终点（毫秒），需 >= start_ms"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "FILE_TOO_LARGE",
+            "UNSUPPORTED_FORMAT",
+            "UPLOAD_FAILED",
+            "DECODE_FAILED",
+            "INFER_TIMEOUT",
+            "INFER_FAILED",
+            "INTERNAL"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "给用户看的说明，不要说“500 错误”"
+        },
+        "retryable": {
+          "type": "boolean",
+          "description": "用户重试是否可能成功。超时可重试，格式不支持不可重试"
+        }
+      }
+    }
+  }
+}

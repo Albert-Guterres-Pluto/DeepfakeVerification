@@ -1,0 +1,9 @@
+# 三个成员分别在 Windows / macOS 上开发，统一成 LF，避免整文件 diff 噪音
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary

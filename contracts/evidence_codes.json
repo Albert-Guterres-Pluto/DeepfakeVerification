@@ -1,0 +1,80 @@
+{
+  "version": "1.0",
+  "note": "可疑点代码表。模型与后端只输出 code，中文文案由前端按 template 渲染。新增 code 必须升 version 并在 contracts/CHANGELOG.md 记一条。",
+  "template_placeholders": {
+    "start": "可疑片段起点，秒，保留一位小数",
+    "end": "可疑片段终点，秒，保留一位小数"
+  },
+  "codes": [
+    {
+      "code": "AV_SYNC_MISMATCH",
+      "name": "音画不同步",
+      "stage": "FUSION",
+      "modalities": ["av"],
+      "template": "第 {start}–{end} 秒音画存在明显偏移，唇形与语音对不上"
+    },
+    {
+      "code": "SPEC_ANOMALY",
+      "name": "声音频谱异常",
+      "stage": "INFER",
+      "modalities": ["audio", "av"],
+      "template": "第 {start}–{end} 秒语音在 4kHz 以上出现异常能量分布，不符合自然人声"
+    },
+    {
+      "code": "VOICE_CLONE_PATTERN",
+      "name": "疑似语音克隆特征",
+      "stage": "INFER",
+      "modalities": ["audio", "av"],
+      "template": "全段语音带有合成语音的典型韵律特征，疑似 TTS 或语音克隆"
+    },
+    {
+      "code": "PROSODY_FLAT",
+      "name": "韵律单调、缺少呼吸停顿",
+      "stage": "INFER",
+      "modalities": ["audio", "av"],
+      "template": "全段语调起伏过小且缺少自然呼吸停顿，与真人通话特征不符"
+    },
+    {
+      "code": "RESAMPLE_TRACE",
+      "name": "重采样或拼接痕迹",
+      "stage": "DEMUX",
+      "modalities": ["audio", "av"],
+      "template": "第 {start}–{end} 秒存在音频重采样或拼接痕迹，可能由后期合成引入"
+    },
+    {
+      "code": "FACE_BLEND_ARTIFACT",
+      "name": "人脸边缘融合伪影",
+      "stage": "INFER",
+      "modalities": ["video", "av"],
+      "template": "第 {start}–{end} 秒面部边缘出现融合伪影，疑似换脸後处理"
+    },
+    {
+      "code": "EYE_BLINK_RATE",
+      "name": "眨眼频率异常",
+      "stage": "INFER",
+      "modalities": ["video", "av"],
+      "template": "第 {start}–{end} 秒眨眼频率明显偏离正常范围"
+    },
+    {
+      "code": "LIGHT_INCONSISTENT",
+      "name": "光照方向不一致",
+      "stage": "INFER",
+      "modalities": ["video", "av"],
+      "template": "第 {start}–{end} 秒面部光照方向与背景光照不一致"
+    },
+    {
+      "code": "FRAME_DUP",
+      "name": "帧重复或插帧",
+      "stage": "DEMUX",
+      "modalities": ["video", "av"],
+      "template": "第 {start}–{end} 秒出现连续重复帧，可能是插帧生成"
+    },
+    {
+      "code": "MATTE_EDGE",
+      "name": "抠像边缘抖动",
+      "stage": "INFER",
+      "modalities": ["video", "av"],
+      "template": "第 {start}–{end} 秒人像边缘存在周期性抖动"
+    }
+  ]
+}
