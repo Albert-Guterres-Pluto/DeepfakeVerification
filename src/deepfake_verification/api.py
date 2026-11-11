@@ -31,7 +31,10 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=503, content=body.model_dump(mode="json"))
 
     @app.post(
-        "/api/v1/detections/{modality}", responses={503: {"description": "No model configured"}}
+        "/api/v1/detections/{modality}",
+        status_code=503,
+        description="检测尚未实现，目前返回 503：模型未配置。",
+        responses={503: {"description": "模型未配置（检测尚未实现）"}},
     )
     def detect(modality: Modality) -> None:
         raise HTTPException(
