@@ -48,3 +48,5 @@ build/
 reference/papers/**/*.pdf
 reference/tools/source/
 reference/tools/pages/
+# Local model deployment (source code, weights, samples)
+local_models/
