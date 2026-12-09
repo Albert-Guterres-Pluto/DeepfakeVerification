@@ -15,6 +15,8 @@ from fairseq.models.wav2vec import Wav2Vec2Config, Wav2Vec2Model  # noqa: E402
 from safetensors.torch import load_model  # noqa: E402
 
 MODEL_ID = "nii-yamagishilab/wav2vec-small-anti-deepfake"
+SAMPLE_RATE = 16000
+WINDOW_SECONDS = 6
 
 
 class SpeechEncoder(torch.nn.Module):
@@ -52,17 +54,35 @@ if __name__ == "__main__":
     model = Detector().eval()
     load_model(model, weights / "model.safetensors")
     waveform, rate = torchaudio.load(sys.argv[1])
-    waveform = torchaudio.functional.resample(waveform.mean(dim=0), rate, 16000)
-    waveform = torch.nn.functional.layer_norm(waveform, waveform.shape)
+    waveform = torchaudio.functional.resample(waveform.mean(dim=0), rate, SAMPLE_RATE)
+    if not waveform.numel():
+        raise ValueError("Audio has no samples.")
+    windows = []
+    window_samples = WINDOW_SECONDS * SAMPLE_RATE
     with torch.inference_mode():
-        score = model(waveform.unsqueeze(0)).softmax(dim=1)[0, 0].item()
+        for start in range(0, waveform.numel(), window_samples):
+            end = min(start + window_samples, waveform.numel())
+            chunk = waveform[start:end]
+            chunk = torch.nn.functional.layer_norm(chunk, chunk.shape)
+            # The wav2vec convolution stack needs at least 400 samples.
+            if chunk.numel() < 400:
+                chunk = torch.nn.functional.pad(chunk, (0, 400 - chunk.numel()))
+            score = model(chunk.unsqueeze(0)).softmax(dim=1)[0, 0].item()
+            windows.append(
+                {
+                    "start_seconds": start / SAMPLE_RATE,
+                    "end_seconds": end / SAMPLE_RATE,
+                    "score": score,
+                }
+            )
     print(
         json.dumps(
             {
                 "modality": "audio",
                 "model_id": MODEL_ID,
-                "score": score,
-                "score_description": "Fake-class softmax score; higher means more suspicious.",
+                "score": max(window["score"] for window in windows),
+                "score_description": "Maximum window fake-class score; higher is more suspicious.",
+                "windows": windows,
                 "elapsed_ms": round((time.perf_counter() - started) * 1000),
             }
         )
