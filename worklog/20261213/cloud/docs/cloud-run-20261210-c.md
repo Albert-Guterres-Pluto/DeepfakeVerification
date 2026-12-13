@@ -1,7 +1,7 @@
 # verispect-c 云上验收记录
 
 日期：2026-12-10  
-应用源码：`demo1`（含 C 前端 `public/`）  
+应用源码：`demo1`（含 前端 `public/`）  
 部署 Skill：`stack-deploy`  
 应用名：`verispect-c`
 
@@ -61,7 +61,7 @@ health  = obs: ok（177 ms）
 `stack-deploy` 已加入 OBS 步骤：一次运行会创建 ECS、RDS、Redis、私有 OBS 桶，并把四组 env 合并后重启服务。  
 云日志 LTS / WAF 网关不实现，已从服务清单和 health 中删除。
 
-## C 前端：
+## 前端：
 
 - 云上架构页：RDS/Redis/模型均显示“正常”
 - 检测记录页：1 条，来自 RDS

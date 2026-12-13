@@ -18,7 +18,7 @@
 
 ## 一、两种接入方式
 
-### 方式 A：直接替换 `public/`
+### 路径一：BFF 直接托管 `public/`
 
 当前 BFF 直接托管 `public/`：
 
@@ -28,7 +28,7 @@ public/app.js
 public/styles.css
 ```
 
-C 可以把构建产物放到 `public/`，然后：
+将构建产物放到 `public/`，然后：
 
 ```bash
 npm start
@@ -46,7 +46,7 @@ http://127.0.0.1:8080/
 - 不需要改 BFF
 - 部署最简单
 
-### 方式 B：C 用自己的 Vite/React 工程
+### 路径二：独立 Vite/React 工程
 
 开发时：
 
@@ -318,7 +318,7 @@ Content-Type: application/json
 
 ---
 
-## 九、C 的交付检查
+## 九、交付检查
 
 - [ ] 上传使用原始 body，不是 FormData
 - [ ] 分析后拿 `report`
@@ -339,7 +339,7 @@ Content-Type: application/json
 http://120.46.81.229:8080/
 ```
 
-C 可以直接用它联调：
+可直接用它联调：
 
 ```text
 http://120.46.81.229:8080/api/health
@@ -348,4 +348,4 @@ http://120.46.81.229:8080/api/reports
 
 ---
 
-**一句话：C 只需要按 `/api/*` 接；上传用原始二进制 + `x-file-name`，分析拿 Report JSON；不要把模型地址、Token、RDS/Redis 暴露给前端。**
+**一句话：前端只需要按 `/api/*` 接；上传用原始二进制 + `x-file-name`，分析拿 Report JSON；不要把模型地址、Token、RDS/Redis 暴露给前端。**
