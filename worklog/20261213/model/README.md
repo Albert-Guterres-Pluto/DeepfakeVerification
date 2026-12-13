@@ -1,144 +1,81 @@
-# 模型接入与验证
+# 模型研发与接入流程
 
-## 定位
+## 目标
 
-本区记录模型 **接口接入、阈值实验、证据生成和验证结果**，不是模型训练仓库。
-
-以下内容由模型侧维护，本区只预留空间，不伪造：
+用户上传可疑录音或视频后，能看到哪些时间段值得回听、回看。模型提供分段线索，业务端结合文件信息生成复核报告。
 
 ```text
-模型权重
-训练代码
-完整评测集
-正式阈值
-模型卡
+华为云 ECS 上的 Node.js 业务端（BFF）
+→ 读取检材，有音轨时用 FFmpeg 抽取语音
+→ 通过 Cloudflare Tunnel 调用本地 FastAPI 服务
+→ 语音、画面分别返回整段和各时间窗的分数
+→ BFF 汇总风险，关联关键帧与频谱图，生成报告
 ```
 
-当前模型服务由远程接口提供，BFF 通过环境变量读取地址和 Token；仓库内不保存真实凭据。
+## 生产时间线
 
-## 接口
+### 1. 模型选型
+
+- 语音侧用同一批短录音对比 AASIST 和 Wav2Vec2-Small-AntiDeepfake。后者在这批克隆语音上的排序更好，保留为语音基线。
+- 视频侧选用 D3 与 XCLIP-B/16，分析连续画面的变化。输入可以是人物、物体或自然场景，无需先定位人脸。
+
+### 2. 准备测试素材
+
+- 语音将原声和编辑版配对，标出替换区间。声音克隆与普通变调分开记录。
+- 视频从 FakeParts 选取实拍、整段生成和局部编辑短片。按文件哈希查重，同源原片和编辑片放在同一组，避免分到训练和验证两侧。
+
+### 3. 跑通本地推理
+
+- 语音、视频分别配置运行环境，先用单个文件验证模型能加载、结果能读出，再封装成 FastAPI 接口。
+- 初版语音只给整段分数，视频只分析开头。测试尾部替换素材时发现，这两种做法都容易漏掉后半段的异常，于是改为覆盖全片的分窗检测。
+
+### 4. 优化语音窗口
+
+- 将录音转为 16 kHz 单声道，按 6 秒切窗，保留最后不足一窗的片段。
+- 同一份原声仅移动切窗起点，得分就明显变化。语音 V2 在每窗前后各多读最多 1 秒，报告仍标记原来的时间区间。
+- 整段取最高窗口分。复测中原声误报减少，但仍有克隆片段漏检。
+
+### 5. 迭代视频模型
+
+- **V1**：从只看开头改为全片抽帧，按时间窗返回结果。
+- **V2**：结合画面局部变化修正 D3 分数，排除补齐帧对差分计算的影响。窗内取子片段得分的中位数，全片取最低窗口分。
+- **V3**：冻结 XCLIP，用提取的时序和局部特征训练轻量排序头。重复划分样本后，部分生成视频上的提升未能稳定复现，局部编辑表现也有回退，因此默认使用 V2。
+
+### 6. 统一风险字段
+
+- 语音原始分越高越可疑，视频原始分越低越可疑。保留 `score` 供排查，新增 `risk_level` 和 `risk_score`，整段与每个窗口都按同一方向展示风险。
+- 风险档位用于安排复核顺序。默认模型分低、中、高三档，未配置阈值的实验版本返回空评级。
+- 将单路结果与最终报告分开核对。业务端还会参考时序和封装元数据，综合风险可能与单路风险不同。
+
+### 7. 接入华为云应用
+
+- BFF 通过 HTTPS 调用 `POST /v1/infer/audio` 和 `POST /v1/infer/video`，分别提交 WAV 和 MP4 文件字节。
+- 服务地址与 Bearer 令牌由服务端配置，浏览器只访问应用接口。
+- 联调时先核对同一素材在本地和远程返回的模型版本、原始分与窗口位置，再检查报告中的关键帧、频谱和入库记录。
+
+## 踩坑记录
+
+1. **语音尾部漏检**。整段分数偏低，单独截取替换区间却能检出。改为分窗后，可直接回听风险最高的片段。
+2. **视频尾窗零分**。短片末尾只剩一帧，重复补帧让画面变化归零。现在向前取有效帧，补齐位置不参与差分。
+3. **时间轴方向相反**。两路直接按原始分画图会误读视频。时间轴统一读取风险字段，原始分单独保留。
+4. **单路异常被稀释**。部分局部编辑视频经融合后落入低风险。排查时同时查看单路分数、可疑窗口和综合结论。
+5. **临时隧道地址变化**。重新建立隧道后先核对 BFF 的服务地址。遇到 401 时再检查令牌和请求头。
+
+## 目录
 
 ```text
-POST /v1/infer/audio
-POST /v1/infer/video
-Authorization: Bearer <token>
-Content-Type: application/octet-stream
+docs/         模型机理、阈值实验、历史联调记录
+code/         推理适配、融合与证据生成代码快照
+reports/      阶段性验收报告
+screenshots/  窗口、频谱、关键帧与报告截图
 ```
 
-音频/视频均直接发送文件字节；单文件上限 32 MiB。
+- [模型原理与版本对比](https://github.com/Albert-Guterres-Pluto/DeepfakeVerification/blob/2538a2b946af10ecca629ae6df5f75ef8d09e372/docs/model-overview.md) · [V3 训练脚本](https://github.com/Albert-Guterres-Pluto/DeepfakeVerification/blob/2538a2b946af10ecca629ae6df5f75ef8d09e372/scripts/train_video_head.py)
+- [阈值与模型评测](https://github.com/Albert-Guterres-Pluto/DeepfakeVerification/blob/2538a2b946af10ecca629ae6df5f75ef8d09e372/docs/risk-fields.md) · [端到端验收记录](https://github.com/Albert-Guterres-Pluto/DeepfakeVerification/blob/2538a2b946af10ecca629ae6df5f75ef8d09e372/validation/20261213/docs/full-assets-20261213.md)
+- [云端接入流程](../cloud/README.md) · [早期接口与样例记录](https://github.com/Albert-Guterres-Pluto/DeepfakeVerification/blob/da015c3fa282810692e59055855338689ec10831/worklog/20261213/model/README.md)
 
-## 当前模型
+## 当前状态
 
-```text
-音频: nii-yamagishilab/wav2vec-small-anti-deepfake
-      model_version = speech-context-v2
-      分数越高越可疑
+验收时，华为云 ECS 运行应用服务，本地设备运行语音 V2（`speech-context-v2`）与视频 V2（`patch-temporal-v2`）。远程推理依赖本地设备和隧道在线。ModelArts 训练与在线推理仍在规划中。
 
-视频: D3/XCLIP-16
-      model_version = patch-temporal-v2
-      分数越低越可疑
-```
-
-## 视频阈值
-
-当前实验三段阈值：
-
-```text
-score <= 1.0       → forged
-1.0 < score < 4.0  → suspicious
-score >= 4.0       → authentic
-```
-
-## 四维认证
-
-```text
-视觉 38%
-音频 27%
-时序 23%
-元数据 12%
-```
-
-- 视觉/音频来自模型
-- 时序来自窗口波动 + 音视频流起始/时长偏差
-- 元数据来自 ffprobe 实际解析
-
-## 音频验证结果
-
-音频方向必须先明确：
-
-```text
-raw 越高越可疑（越高越像合成）
-raw 越低越偏向真实
-```
-
-BFF 风险映射：
-
-```text
-raw < 0.35        → risk 0.1（低风险）
-0.35 ≤ raw < 0.70 → risk 0.5（中风险）
-raw ≥ 0.70        → risk 0.9（高风险）
-```
-
-| 素材 | raw | 风险带 | 当前判定 |
-|---|---:|---:|---|
-| 12月6日 原声 | 0.3318 | 0.1 | authentic |
-| 12月6日 半合成 | 0.9439 | 0.9 | forged |
-| 城南送别 原声 | 0.0080 | 0.1 | authentic |
-| 城南送别 半合成 | 0.0030 | 0.1 | authentic |
-| 来自外公 半合成 | 0.0804 | 0.1 | authentic |
-
-这里真正的异常是：
-
-```text
-原声 12月6日 raw 0.3318
-半合成 城南 raw 0.0030
-半合成 外公 raw 0.0804
-```
-
-按“高 = 假”的方向，模型把部分半合成排到了原声后面，说明模型排序错误，不是音频方向反了。
-
-结论：
-
-- 12月6日组有效
-- 城南/来自外公存在漏判
-- 城南 fake 0.0030 低于 real 0.0080，无法靠调阈值修复
-- 严格按阈值表执行后，低分音频为 authentic，但报告必须同时展示 raw，避免把“低风险”误读为“已验证真实”
-- 完整机理见 [audio-model-mechanism.md](docs/audio-model-mechanism.md)
-
-## 视频验证结果
-
-| 样本 | raw | 当前判定 |
-|---|---:|---|
-| easy/fake1 | 3.9037 | suspicious |
-| easy/fake2 | 0.6037 | forged |
-| hard/fake1 | 0.8441 | forged |
-| hard/real1 | 0.7466 | forged（已知误报） |
-| hard/real2 | 4.5345 | authentic |
-
-## 证据
-
-- `src/evidence.js`：ffmpeg 关键帧、音频/音轨频谱
-- `src/forensics.js`：ffprobe 元数据、时序、四维融合
-- `scripts/validate-evidence.js`：报告/图片/四维检查
-- `reports/`：5 份真实报告 JSON
-
-## 预留空间
-
-模型侧后续可以在此目录增加：
-
-```text
-model/weights/              权重（不要提交大文件到 git）
-model/training/             训练/微调代码
-model/eval/                 标注集和评测脚本
-model/calibration/          正式阈值与 AUC/EER
-model/model-card.md         模型卡
-```
-
-当前不包含模型权重，也不宣称音频模型已可交付。
-
-## 已知问题
-
-- 音频中文/音乐样本域不匹配
-- 视频阈值是实验值
-- 人脸框/热力图未输出
-- 远程服务需要稳定隧道
+局部视频编辑和短时语音替换仍有漏检。低风险不能证明文件真实，后续优先补充这两类误判样本。
