@@ -9,19 +9,29 @@ docs/          验证记录、阈值、四维认证、云上部署、前后端�
 screenshots/   C 前端、报告页、证据链、动态关键帧/频谱截图
 scripts/       validate-evidence.js 自动化验证脚本
 code/          本次验证使用的 BFF/证据/四维分析/部署脚本快照
-reports/       线上真实报告 JSON（5 份代表性样本）
+reports/       线上真实报告 JSON（5 份代表性样本 + 全量 13 份汇总）
 manifest.json  文件 SHA-256 清单
 ```
 
+## 全量验证
+
+- [13 份音视频全量报告](docs/full-assets-20261213.md)
+- [全量结果 JSON](reports/all-assets-20261213.json)
+- [展示视频](screenshots/VeriSpect-demo-20261213.mp4)
+
+本次全量验证暴露了两个非模型问题：四维加权会稀释单模态高风险；音频模型在城南/外公半合成样本上 raw 分数低于原声。详见全量报告。
+
 ## 线上验证环境
+
+以下是 2026-12-13 全量验证时的环境，验证结束后已销毁，保留 VPC：
 
 ```text
 前端 / BFF: http://119.3.224.237:8080/
 health:     api/rds/redis/obs = ok, inference = remote
-ECS:        119.3.224.237 / 10.254.1.102
-RDS:        10.254.1.110:3306
-Redis:      10.254.1.90:6379
-OBS:        verispect-evidence-923041
+ECS:        119.3.224.237 / 10.254.1.12
+RDS:        10.254.1.185:3306
+Redis:      10.254.1.142:6379
+OBS:        verispect-evidence-3afbc2
 ```
 
 这些是验证环境的资源地址，不含登录凭据。

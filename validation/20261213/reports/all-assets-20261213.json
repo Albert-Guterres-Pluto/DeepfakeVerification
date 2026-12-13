@@ -1,0 +1,511 @@
+{
+  "createdAt": "2026-12-13T22:22:25.5780419+08:00",
+  "base": "http://119.3.224.237:8080",
+  "total": 13,
+  "results": [
+    {
+      "label": "audio-real-12月6日",
+      "reportId": "JW-20261213-F3E252",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.08,
+      "rawScore": 0.3317887485027313,
+      "audioRawScore": null,
+      "modalities": [
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.3317887485027313,
+          "weight": 0.8
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 3.3306690738754695e-17,
+          "rawScore": null,
+          "weight": 0.1
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        }
+      ],
+      "frames": 0,
+      "spectrum": "/evidence/JW-20261213-F3E252/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "audio-half-12月6日",
+      "reportId": "JW-20261213-66FEC3",
+      "verdict": "forged",
+      "riskLevel": "high",
+      "riskScore": 0.7645,
+      "rawScore": 0.9439255595207214,
+      "audioRawScore": null,
+      "modalities": [
+        {
+          "id": "audio",
+          "score": 0.9,
+          "riskScore": 0.9,
+          "rawScore": 0.9439255595207214,
+          "weight": 0.8
+        },
+        {
+          "id": "temporal",
+          "score": 0.445,
+          "riskScore": 0.44512951471415446,
+          "rawScore": null,
+          "weight": 0.1
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        }
+      ],
+      "frames": 0,
+      "spectrum": "/evidence/JW-20261213-66FEC3/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "audio-real-城南送别",
+      "reportId": "JW-20261213-5DFD9D",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.08,
+      "rawScore": 0.008005296811461449,
+      "audioRawScore": null,
+      "modalities": [
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.008005296811461449,
+          "weight": 0.8
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        }
+      ],
+      "frames": 0,
+      "spectrum": "/evidence/JW-20261213-5DFD9D/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "audio-half-城南送别",
+      "reportId": "JW-20261213-B01605",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.08,
+      "rawScore": 0.0030064561869949102,
+      "audioRawScore": null,
+      "modalities": [
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.0030064561869949102,
+          "weight": 0.8
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        }
+      ],
+      "frames": 0,
+      "spectrum": "/evidence/JW-20261213-B01605/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "audio-real-来自外公(16k copy)",
+      "reportId": "JW-20261213-F1FC9D",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.08,
+      "rawScore": 0.09219392389059067,
+      "audioRawScore": null,
+      "modalities": [
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.09219392389059067,
+          "weight": 0.8
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 9.992007221626407e-17,
+          "rawScore": null,
+          "weight": 0.1
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        }
+      ],
+      "frames": 0,
+      "spectrum": "/evidence/JW-20261213-F1FC9D/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "audio-half-来自外公",
+      "reportId": "JW-20261213-D3C4AA",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.08,
+      "rawScore": 0.08035749942064285,
+      "audioRawScore": null,
+      "modalities": [
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.08035749942064285,
+          "weight": 0.8
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 9.992007221626407e-17,
+          "rawScore": null,
+          "weight": 0.1
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.1
+        }
+      ],
+      "frames": 0,
+      "spectrum": "/evidence/JW-20261213-D3C4AA/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-easy-fake1",
+      "reportId": "JW-20261213-BB4B32",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.2821,
+      "rawScore": 3.9037437438964844,
+      "audioRawScore": 0.03555670753121376,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.5,
+          "riskScore": 0.5,
+          "rawScore": 3.9037437438964844,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.03555670753121376,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0.283,
+          "riskScore": 0.28325005189471003,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 3,
+      "spectrum": "/evidence/JW-20261213-BB4B32/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-easy-fake2",
+      "reportId": "JW-20261213-996120",
+      "verdict": "suspicious",
+      "riskLevel": "medium",
+      "riskScore": 0.4619,
+      "rawScore": 0.6036695241928101,
+      "audioRawScore": 0.011922996491193771,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.9,
+          "riskScore": 0.9,
+          "rawScore": 0.6036695241928101,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.011922996491193771,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0.404,
+          "riskScore": 0.40358302622009606,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 1,
+      "spectrum": "/evidence/JW-20261213-996120/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-easy-half",
+      "reportId": "JW-20261213-E35C6D",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.217,
+      "rawScore": 1.9200148582458496,
+      "audioRawScore": 0.005475243087857962,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.5,
+          "riskScore": 0.5,
+          "rawScore": 1.9200148582458496,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.005475243087857962,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 0.0002966400000002523,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 3,
+      "spectrum": "/evidence/JW-20261213-E35C6D/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-easy-real1(60s copy)",
+      "reportId": "JW-20261213-6B8D76",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.289,
+      "rawScore": 1.931454062461853,
+      "audioRawScore": 0.09698034077882767,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.5,
+          "riskScore": 0.5,
+          "rawScore": 1.931454062461853,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.09698034077882767,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0.313,
+          "riskScore": 0.31331233225540345,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 3,
+      "spectrum": "/evidence/JW-20261213-6B8D76/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-hard-fake1",
+      "reportId": "JW-20261213-37C2C6",
+      "verdict": "suspicious",
+      "riskLevel": "medium",
+      "riskScore": 0.4477,
+      "rawScore": 0.8440918922424316,
+      "audioRawScore": 0.02229582890868187,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.9,
+          "riskScore": 0.9,
+          "rawScore": 0.8440918922424316,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.02229582890868187,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0.342,
+          "riskScore": 0.3416873855026776,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 2,
+      "spectrum": "/evidence/JW-20261213-37C2C6/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-hard-real1",
+      "reportId": "JW-20261213-D88CE1",
+      "verdict": "suspicious",
+      "riskLevel": "medium",
+      "riskScore": 0.4026,
+      "rawScore": 0.7466309070587158,
+      "audioRawScore": 0.017875006422400475,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.9,
+          "riskScore": 0.9,
+          "rawScore": 0.7466309070587158,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 0.017875006422400475,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0.146,
+          "riskScore": 0.1456770412636353,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 1,
+      "spectrum": "/evidence/JW-20261213-D88CE1/spectrum.png",
+      "ok": true
+    },
+    {
+      "label": "video-hard-real2",
+      "reportId": "JW-20261213-55E44D",
+      "verdict": "authentic",
+      "riskLevel": "low",
+      "riskScore": 0.173,
+      "rawScore": 4.534483909606934,
+      "audioRawScore": 0.6400097608566284,
+      "modalities": [
+        {
+          "id": "video",
+          "score": 0.1,
+          "riskScore": 0.1,
+          "rawScore": 4.534483909606934,
+          "weight": 0.38
+        },
+        {
+          "id": "audio",
+          "score": 0.5,
+          "riskScore": 0.5,
+          "rawScore": 0.6400097608566284,
+          "weight": 0.27
+        },
+        {
+          "id": "temporal",
+          "score": 0,
+          "riskScore": 0.00036000000000004697,
+          "rawScore": null,
+          "weight": 0.23
+        },
+        {
+          "id": "metadata",
+          "score": 0,
+          "riskScore": 0,
+          "rawScore": null,
+          "weight": 0.12
+        }
+      ],
+      "frames": 3,
+      "spectrum": "/evidence/JW-20261213-55E44D/spectrum.png",
+      "ok": true
+    }
+  ]
+}
