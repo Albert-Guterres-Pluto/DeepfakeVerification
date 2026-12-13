@@ -32,12 +32,50 @@ curl.exe -X POST http://127.0.0.1:8011/v1/infer/audio -H "Authorization: Bearer 
 
 成功返回 HTTP 200 和 JSON，包含 `modality`、`model_id`、`score`、`score_description`、`elapsed_ms` 和 `windows`。每个窗口包含 `start_seconds`、`end_seconds` 和 `score`。视频另返回 `peak_gpu_allocated_mib`。
 
-- 音频以 6 秒为一窗，最后一窗可以更短。顶层 `score` 取所有窗口中的最高分，分数越高越可疑。
+- 音频版 `speech-context-v2` 以 6 秒为一窗，最后一窗可以更短。每窗额外读取前后各最多 1 秒的语音，实际输入范围见 `context_start_seconds` 和 `context_end_seconds`。相邻窗口可能共享录音。顶层 `score` 取所有窗口中的最高分，分数越高越可疑。
 - 视频版 `patch-temporal-v2` 分析第一条视频轨的全时长画面，每秒抽取 8 帧。每 6 秒窗口取 2 秒子片段分数的中位数。尾段不足 1 秒时，向前借用最多 2 秒内的画面，可能跨越上一窗口。补齐模型输入的重复帧不参与差分统计。窗口结束时间精度为 0.125 秒。顶层 `score` 取窗口最低分，分数越低越可疑。
 - 视频响应保留 `model_id`，新增 `model_version`。前后端应按版本区分历史分数。采样不足 4 帧时，网关返回 HTTP 422 和 `insufficient_video_frames`。
 - 顶层 `score` 仍为数值，但多窗口聚合改变了其统计含义。旧版阈值或基于首段的规则需要重新验证。当前输出原始分，暂不输出真假标签或校准概率。整个文件推理仍受 180 秒执行上限约束。
 
-## 阈值与校准
+## 语音上下文对照（2026-12-13）
+
+我们保留 AntiDeepfake Small 权重，推理时让模型听到跨越分窗边界的语音。对照使用 3 条原声的 61 个窗口和 2 个包含克隆语音的尾窗，其中 1 个跨越编辑边界。普通变调单独处理。以下阈值仅供对照，未用于线上判决。
+
+| 诊断阈值 | 原声误报数，旧版 → 新版 | 含克隆的窗口漏报数，旧版 → 新版 |
+| --- | ---: | ---: |
+| 0.50 | 1 → 0 | 1 → 1 |
+| 0.03 | 8 → 5 | 0 → 0 |
+
+在原声的 54–58.91 秒区间，新版实际输入为 53–58.91 秒，分数从 0.835 降至 0.332。两个含克隆的窗口分别由 0.952、0.033 变为 0.944、0.038。窗口之间具有相关性，少量录音仅支持调试。新增上下文可能把邻近编辑的影响带入当前窗口，时间轴定位精度仍需验证。
+
+## 视频轻量排序头实验（2026-12-13）
+
+默认版本为 `patch-temporal-v2`。实验版 `linear-rank-v3` 冻结 XCLIP，提取 V2 分数、全局 D3 分数和第 3、12 层的时序差分、平均运动量、横向相邻图像块距离，共 8 个特征。在每窗内逐特征取中位数，使用训练集均值和标准差进行标准化。通过带 L2 正则的成对逻辑损失学习线性权重，同源编辑和整段生成两项任务等权。导出时将标准化合并进权重和偏置。分数可为负数，越低越可疑。
+
+训练共用 36 条短视频，包括 12 对 DiffuEraser 源视频与编辑片，另有 6 条 TenK 实拍、3 条 Wan 和 3 条 Veo。下列数据共 83 条，均未用于拟合权重。前三组沿用 V2 的评估集，另加 12 组独立的 ProPainter 源视频与编辑片。新版本在三组上的 AUC 下降，目前仅用于对照实验。
+
+| 验证集 | V2 AUC | V3 AUC | 同源排序正确数 V2 → V3 |
+| --- | ---: | ---: | ---: |
+| DiffuEraser | 0.646 | 0.597 | 10/12 → 9/12 |
+| Wan / Veo | 0.694 | 0.778 | — |
+| HunyuanVideo / CogVideoX | 0.947 | 0.917 | — |
+| ProPainter | 0.542 | 0.514 | 7/12 → 5/12 |
+
+项目提供实验参数 `scripts/video_head_v3.json`。在项目根目录、已配置模型的 PowerShell 环境中，以下命令仅为本次试跑设置排序头。使用网关时，应在启动进程前设置同一环境变量。
+
+```powershell
+$env:D3_VIDEO_HEAD = (Resolve-Path .\scripts\video_head_v3.json).Path
+.venv\Scripts\python.exe scripts\infer_local_video.py sample.mp4
+Remove-Item Env:D3_VIDEO_HEAD
+```
+
+训练脚本读取本机 FakeParts 子集。目录 `paired` 和 `propainter` 按 `ID-real.mp4`、`ID-edited.mp4` 配对。目录 `fullvideo` 使用 `tenk_youtube-`、`wan21-`、`veo2-` 前缀。目录 `holdout` 使用 `tenk_youtube-`、`hunyuanvideo-`、`verified-cogvideox-` 前缀。按源 ID 或各前缀内的文件名升序，取前 12 对、前 6 条实拍及两组各前 3 条生成片拟合。其余文件留作验证。复训命令如下。
+
+```powershell
+.venv\Scripts\python.exe scripts\train_video_head.py local_models/d3 --output local_models/d3/retrained.json
+```
+
+## 阈值与校准（早期无上下文音频基线）
 
 音频以队内 3 组真实／编辑配对的局部 WAV 做探索评估（每段最长 4 秒）。判定规则为分数大于等于阈值时标记可疑。扫过阈值，分别计算真实样本误报率与编辑样本漏报率。两率相等处即样本内 EER。
 

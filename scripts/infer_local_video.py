@@ -1,6 +1,7 @@
 """Score a video using D3 and local changes in XCLIP patch features."""
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -36,18 +37,45 @@ def temporal_variation(features):
     return distances.diff().std()
 
 
-def score_features(output, valid_frames):
+def clip_features(output, valid_frames, *, extended):
     # XCLIP needs fixed-size groups. Exclude padded positions from all statistics.
     global_score = temporal_variation(output.pooler_output[:valid_frames])
     patch_variation = []
+    texture = []
+    motion = []
     for layer in (3, 12):
         patches = output.hidden_states[layer][:valid_frames, 1:]
         patches = torch.nn.functional.normalize(patches, dim=-1)
         patch_variation.append(temporal_variation(patches))
+        if extended:
+            motion.append(patches.diff(dim=0).norm(dim=-1).mean())
+            # ViT-B/16 yields a 14 x 14 patch grid for each 224 x 224 frame.
+            grid = patches.reshape(valid_frames, 14, 14, -1)
+            texture.append(grid.diff(dim=2).norm(dim=-1).mean())
     shallow, deep = patch_variation
     # Bound the influence of patch noise, particularly on near-static scenes.
     factor = ((shallow + 1e-6) / (deep + 1e-6)).clamp(0.5, 2.0)
-    return (global_score * factor).item()
+    if not extended:
+        return [(global_score * factor).item()]
+    return torch.stack(
+        [global_score * factor, global_score, shallow, deep, *motion, *texture]
+    ).tolist()
+
+
+FEATURES = ("v2", "d3", "diff3", "diff12", "motion3", "motion12", "texture3", "texture12")
+
+
+def load_head(path):
+    head = json.loads(Path(path).read_text(encoding="utf-8"))
+    if head["features"] != list(FEATURES) or len(head["weights"]) != len(FEATURES):
+        raise ValueError("Incompatible XCLIP feature layout")
+    if not all(math.isfinite(x) for x in [*head["weights"], head["bias"]]):
+        raise ValueError("Nonfinite video head parameters")
+    return head
+
+
+def rank_score(features, head):
+    return head["bias"] + sum(x * w for x, w in zip(features, head["weights"], strict=True))
 
 
 def encode_clip(encoder, preprocessing, paths):
@@ -64,7 +92,12 @@ def encode_clip(encoder, preprocessing, paths):
 
 
 @torch.inference_mode()
-def infer_video(path, encoder, *, baseline=False, first_four_seconds=False):
+def infer_video(
+    path, encoder, *, baseline=False, first_four_seconds=False, head=None, collect_features=False
+):
+    extended = head is not None or collect_features
+    if baseline and extended:
+        raise ValueError("Legacy scoring does not support a learned head or feature collection")
     windows = []
     with tempfile.TemporaryDirectory() as frames:
         frame_dir = Path(frames)
@@ -95,7 +128,7 @@ def infer_video(path, encoder, *, baseline=False, first_four_seconds=False):
         preprocessing = set_preprocessing(None, None)
         for start in range(0, len(image_paths), WINDOW_FRAMES):
             end = min(start + WINDOW_FRAMES, len(image_paths))
-            scores = []
+            clips = []
             for clip_start in range(start, end, CLIP_FRAMES):
                 clip_end = min(clip_start + CLIP_FRAMES, end)
                 if not baseline and clip_end - clip_start < FPS:
@@ -104,20 +137,28 @@ def infer_video(path, encoder, *, baseline=False, first_four_seconds=False):
                 paths = image_paths[clip_start:clip_end]
                 output = encode_clip(encoder, preprocessing, paths)
                 if baseline:
-                    scores.append(temporal_variation(output.pooler_output).item())
+                    clips.append([temporal_variation(output.pooler_output).item()])
                 else:
-                    scores.append(score_features(output, len(paths)))
+                    clips.append(clip_features(output, len(paths), extended=extended))
                 del output
-            score = min(scores) if baseline else median(scores)
-            windows.append({"start_seconds": start / FPS, "end_seconds": end / FPS, "score": score})
+            features = [median(column) for column in zip(*clips)]
+            score = min(clip[0] for clip in clips) if baseline else features[0]
+            if head is not None:
+                score = rank_score(features, head)
+            window = {"start_seconds": start / FPS, "end_seconds": end / FPS, "score": score}
+            if collect_features:
+                window["features"] = features
+            windows.append(window)
     return windows
 
 
 if __name__ == "__main__":
     started = time.perf_counter()
     model = D3_model(encoder_type="XCLIP-16", loss_type="l2").cuda().eval()
+    head_path = os.environ.get("D3_VIDEO_HEAD")
+    head = load_head(head_path) if head_path else None
     try:
-        windows = infer_video(sys.argv[1], model.encoder)
+        windows = infer_video(sys.argv[1], model.encoder, head=head)
     except InsufficientFramesError:
         sys.exit(65)
     print(
@@ -125,9 +166,13 @@ if __name__ == "__main__":
             {
                 "modality": "video",
                 "model_id": "D3/XCLIP-16",
-                "model_version": "patch-temporal-v2",
+                "model_version": "linear-rank-v3" if head else "patch-temporal-v2",
                 "score": min(window["score"] for window in windows),
-                "score_description": "Patch-weighted D3 window minimum; lower is more suspicious.",
+                "score_description": (
+                    "Minimum learned ranking score; lower is more suspicious."
+                    if head
+                    else "Patch-weighted D3 window minimum; lower is more suspicious."
+                ),
                 "windows": windows,
                 "elapsed_ms": round((time.perf_counter() - started) * 1000),
                 "peak_gpu_allocated_mib": round(torch.cuda.max_memory_allocated() / (1024**2), 1),
