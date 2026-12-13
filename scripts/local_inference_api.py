@@ -27,7 +27,11 @@ def run_model(command: list[str], path: Path) -> dict:
         return json.loads(process.stdout.splitlines()[-1])
     except subprocess.TimeoutExpired as exc:
         raise HTTPException(504, detail={"code": "inference_timeout"}) from exc
-    except (OSError, subprocess.CalledProcessError, ValueError, IndexError) as exc:
+    except subprocess.CalledProcessError as exc:
+        if path.suffix == ".mp4" and exc.returncode == 65:
+            raise HTTPException(422, detail={"code": "insufficient_video_frames"}) from exc
+        raise HTTPException(502, detail={"code": "inference_failed"}) from exc
+    except (OSError, ValueError, IndexError) as exc:
         raise HTTPException(502, detail={"code": "inference_failed"}) from exc
 
 
