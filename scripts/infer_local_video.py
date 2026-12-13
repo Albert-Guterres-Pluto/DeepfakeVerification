@@ -153,6 +153,11 @@ def infer_video(
 
 
 if __name__ == "__main__":
+    if __package__:
+        from .inference_risk import with_risk
+    else:
+        from inference_risk import with_risk
+
     started = time.perf_counter()
     model = D3_model(encoder_type="XCLIP-16", loss_type="l2").cuda().eval()
     head_path = os.environ.get("D3_VIDEO_HEAD")
@@ -163,19 +168,23 @@ if __name__ == "__main__":
         sys.exit(65)
     print(
         json.dumps(
-            {
-                "modality": "video",
-                "model_id": "D3/XCLIP-16",
-                "model_version": "linear-rank-v3" if head else "patch-temporal-v2",
-                "score": min(window["score"] for window in windows),
-                "score_description": (
-                    "Minimum learned ranking score; lower is more suspicious."
-                    if head
-                    else "Patch-weighted D3 window minimum; lower is more suspicious."
-                ),
-                "windows": windows,
-                "elapsed_ms": round((time.perf_counter() - started) * 1000),
-                "peak_gpu_allocated_mib": round(torch.cuda.max_memory_allocated() / (1024**2), 1),
-            }
+            with_risk(
+                {
+                    "modality": "video",
+                    "model_id": "D3/XCLIP-16",
+                    "model_version": "linear-rank-v3" if head else "patch-temporal-v2",
+                    "score": min(window["score"] for window in windows),
+                    "score_description": (
+                        "Minimum learned ranking score; lower is more suspicious."
+                        if head
+                        else "Patch-weighted D3 window minimum; lower is more suspicious."
+                    ),
+                    "windows": windows,
+                    "elapsed_ms": round((time.perf_counter() - started) * 1000),
+                    "peak_gpu_allocated_mib": round(
+                        torch.cuda.max_memory_allocated() / (1024**2), 1
+                    ),
+                }
+            )
         )
     )

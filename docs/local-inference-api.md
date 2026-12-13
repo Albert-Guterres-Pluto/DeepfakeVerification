@@ -32,6 +32,8 @@ curl.exe -X POST http://127.0.0.1:8011/v1/infer/audio -H "Authorization: Bearer 
 
 成功返回 HTTP 200 和 JSON，包含 `modality`、`model_id`、`score`、`score_description`、`elapsed_ms` 和 `windows`。每个窗口包含 `start_seconds`、`end_seconds` 和 `score`。视频另返回 `peak_gpu_allocated_mib`。
 
+整段和每个窗口同时返回 `risk_level` 与 `risk_score`。两路都用 0.1、0.5、0.9 对应低、中、高复核优先级，未定档时两字段均为 `null`。分档值不能当作概率。阈值、兼容规则和接入示例见[队友联调说明](risk-fields.md)。
+
 - 音频版 `speech-context-v2` 以 6 秒为一窗，最后一窗可以更短。每窗额外读取前后各最多 1 秒的语音，实际输入范围见 `context_start_seconds` 和 `context_end_seconds`。相邻窗口可能共享录音。顶层 `score` 取所有窗口中的最高分，分数越高越可疑。
 - 视频版 `patch-temporal-v2` 分析第一条视频轨的全时长画面，每秒抽取 8 帧。每 6 秒窗口取 2 秒子片段分数的中位数。尾段不足 1 秒时，向前借用最多 2 秒内的画面，可能跨越上一窗口。补齐模型输入的重复帧不参与差分统计。窗口结束时间精度为 0.125 秒。顶层 `score` 取窗口最低分，分数越低越可疑。
 - 视频响应保留 `model_id`，新增 `model_version`。前后端应按版本区分历史分数。采样不足 4 帧时，网关返回 HTTP 422 和 `insufficient_video_frames`。
