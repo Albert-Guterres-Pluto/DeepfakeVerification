@@ -184,6 +184,35 @@ function verdictFor(fakeProbability) {
   };
 }
 
+function audioRiskFor(score) {
+  if (score >= 0.70) return 0.9;
+  if (score >= 0.35) return 0.5;
+  return 0.1;
+}
+
+function videoRiskFor(score, fakeThreshold, realThreshold) {
+  if (score <= fakeThreshold) return 0.9;
+  if (score < realThreshold) return 0.5;
+  return 0.1;
+}
+
+function riskLevelFor(score) {
+  if (score >= 0.7) return 'high';
+  if (score >= 0.35) return 'medium';
+  return 'low';
+}
+
+function normalizeRiskScore(value, fallback) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return fallback;
+  return Math.max(0, Math.min(1, numeric));
+}
+
+function normalizeRiskLevel(value, score) {
+  if (value === 'high' || value === 'medium' || value === 'low') return value;
+  return riskLevelFor(score);
+}
+
 function videoVerdict(score, fakeThreshold, realThreshold) {
   if (score <= fakeThreshold) {
     return {
@@ -226,9 +255,15 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   }
   const audioRawScore = audioData && Number.isFinite(Number(audioData.score)) ? Number(audioData.score) : null;
   const audioProbability = audioRawScore === null ? null : Math.max(0, Math.min(1, audioRawScore));
+  const audioFallbackRisk = audioProbability === null ? null : audioRiskFor(audioProbability);
+  const audioRisk = audioProbability === null ? null : normalizeRiskScore(audioData.risk_score, audioFallbackRisk);
+  const audioRiskLevel = audioProbability === null ? null : normalizeRiskLevel(audioData.risk_level, audioRisk);
   const audioMeta = audioProbability === null ? null : {
-    ...verdictFor(audioProbability),
-    fakeProbability: audioProbability,
+    ...verdictFor(audioRisk),
+    fakeProbability: audioRisk,
+    rawScore: audioProbability,
+    riskScore: audioRisk,
+    riskLevel: audioRiskLevel,
   };
 
   let fakeProbability;
@@ -238,31 +273,60 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   let timeline = [];
   let segments = [];
   let videoMeta = null;
+  let effectiveRiskScore = null;
+  let effectiveRiskLevel = null;
   if (kind === 'audio') {
-    fakeProbability = Math.max(0, Math.min(1, rawScore));
+    const fallbackRisk = audioRiskFor(rawScore);
+    const audioRiskScore = normalizeRiskScore(data.risk_score, fallbackRisk);
+    const audioRiskLevel = normalizeRiskLevel(data.risk_level, audioRiskScore);
+    fakeProbability = audioRiskScore;
     scoreDirection = 'higher_is_fake';
-    calibration = '实验阈值 0.70 / 0.35（待 A 正式校准）';
+    calibration = '实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（待正式校准）';
     const windows = Array.isArray(data.windows)
       ? data.windows
           .map((item) => ({
             start: Number(item.start_seconds),
             end: Number(item.end_seconds),
             score: Number(item.score),
+            risk_score: item.risk_score,
+            risk_level: item.risk_level,
           }))
           .filter((item) => Number.isFinite(item.start) && Number.isFinite(item.end) && Number.isFinite(item.score))
+          .map((item) => {
+            const riskScore = normalizeRiskScore(item.risk_score, audioRiskFor(item.score));
+            return {
+              ...item,
+              riskScore,
+              riskLevel: normalizeRiskLevel(item.risk_level, riskScore),
+            };
+          })
       : [];
-    timeline = windows.map((item) => ({ t: item.start, value: item.score }));
+    timeline = windows.map((item) => ({
+      t: item.start,
+      value: item.riskScore,
+      score: item.score,
+      riskLevel: item.riskLevel,
+      riskScore: item.riskScore,
+      risk_level: item.riskLevel,
+      risk_score: item.riskScore,
+    }));
     segments = windows
-      .filter((item) => item.score >= 0.7)
+      .filter((item) => item.riskScore >= 0.7)
       .map((item, index) => ({
         id: `W${index + 1}`,
         start: item.start,
         end: item.end,
-        score: item.score,
-        label: '模型高可疑窗口',
+        score: item.riskScore,
+        riskScore: item.riskScore,
+        riskLevel: item.riskLevel,
+        risk_score: item.riskScore,
+        risk_level: item.riskLevel,
+        label: '模型高风险窗口',
         color: 'danger',
       }));
     scope = windows.length ? `整段音频（${windows.length} 个模型窗口）` : '整段音频';
+    effectiveRiskScore = audioRiskScore;
+    effectiveRiskLevel = audioRiskLevel;
   } else {
     const fakeThreshold = Number(process.env.VIDEO_FAKE_THRESHOLD || 1);
     const realThreshold = Number(process.env.VIDEO_REAL_THRESHOLD || 4);
@@ -280,28 +344,55 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
             start: Number(item.start_seconds),
             end: Number(item.end_seconds),
             score: Number(item.score),
+            risk_score: item.risk_score,
+            risk_level: item.risk_level,
           }))
           .filter((item) => Number.isFinite(item.start) && Number.isFinite(item.end) && Number.isFinite(item.score))
+          .map((item) => {
+            const riskScore = normalizeRiskScore(item.risk_score, videoRiskFor(item.score, fakeThreshold, realThreshold));
+            return {
+              ...item,
+              riskScore,
+              riskLevel: normalizeRiskLevel(item.risk_level, riskScore),
+            };
+          })
       : [];
     timeline = windows.map((item) => ({
       t: item.start,
-      value: Math.max(0, Math.min(1, item.score / realThreshold)),
+      value: item.riskScore,
+      score: item.score,
+      riskLevel: item.riskLevel,
+      riskScore: item.riskScore,
+      risk_level: item.riskLevel,
+      risk_score: item.riskScore,
     }));
     segments = windows
-      .filter((item) => item.score <= fakeThreshold)
+      .filter((item) => item.riskScore >= 0.7)
       .map((item, index) => ({
         id: `V${index + 1}`,
         start: item.start,
         end: item.end,
-        score: Math.max(0, Math.min(1, item.score / realThreshold)),
-        label: '模型低分可疑窗口',
+        score: item.riskScore,
+        riskScore: item.riskScore,
+        riskLevel: item.riskLevel,
+        risk_score: item.riskScore,
+        risk_level: item.riskLevel,
+        label: '模型高风险窗口',
         color: 'danger',
       }));
 
-    videoMeta = videoVerdict(rawScore, fakeThreshold, realThreshold);
-    fakeProbability = videoMeta.fakeProbability;
+    const fallbackVideoRisk = videoRiskFor(rawScore, fakeThreshold, realThreshold);
+    effectiveRiskScore = normalizeRiskScore(data.risk_score, fallbackVideoRisk);
+    effectiveRiskLevel = normalizeRiskLevel(data.risk_level, effectiveRiskScore);
+    videoMeta = {
+      ...verdictFor(effectiveRiskScore),
+      fakeProbability: effectiveRiskScore,
+      riskScore: effectiveRiskScore,
+      riskLevel: effectiveRiskLevel,
+    };
+    fakeProbability = effectiveRiskScore;
     scoreDirection = 'lower_is_suspicious';
-    calibration = `实验三段阈值：fake<=${fakeThreshold}，suspicious 中间，real>=${realThreshold}（待 A 正式校准）${audioMeta ? '；音频阈值 0.70/0.35' : '；未取得音轨'}`;
+    calibration = `实验三段阈值：fake<=${fakeThreshold}，suspicious 中间，real>=${realThreshold}（待正式校准）${audioMeta ? '；音频阈值 0.70/0.35' : '；未取得音轨'}`;
     scope = windows.length ? `视频窗口（${windows.length} 个模型窗口）` : '整段视频';
   }
 
@@ -360,7 +451,7 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
         action: '至少一路落在实验灰区，建议人工复核，不要仅凭单一模态下结论。',
       };
     }
-    fakeProbability = videoMeta.fakeProbability * 0.65 + audioProbability * 0.35;
+    fakeProbability = videoMeta.fakeProbability * 0.65 + audioMeta.fakeProbability * 0.35;
   }
   const reportId = dateId();
   const createdAt = new Date().toISOString();
@@ -377,8 +468,13 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
         label: '音频克隆',
         en: 'AUDIO',
         score: Number(fakeProbability.toFixed(3)),
+        riskLevel: effectiveRiskLevel,
+        riskScore: effectiveRiskScore,
+        risk_level: effectiveRiskLevel,
+        risk_score: effectiveRiskScore,
+        rawScore,
         weight: 1,
-        note: `remote score ${rawScore.toFixed(4)}`,
+        note: `raw ${rawScore.toFixed(4)}`,
         value: Math.round(fakeProbability * 100),
         status: metaInfo.tone === 'danger' ? 'danger' : metaInfo.tone === 'warn' ? 'warn' : 'safe',
       }]
@@ -388,6 +484,11 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
           label: '视觉伪造',
           en: 'VISUAL',
           score: Number((videoMeta ? videoMeta.fakeProbability : fakeProbability).toFixed(3)),
+          riskLevel: videoMeta ? videoMeta.riskLevel : riskLevelFor(fakeProbability),
+          riskScore: videoMeta ? videoMeta.fakeProbability : fakeProbability,
+          risk_level: videoMeta ? videoMeta.riskLevel : riskLevelFor(fakeProbability),
+          risk_score: videoMeta ? videoMeta.fakeProbability : fakeProbability,
+          rawScore,
           weight: audioMeta ? 0.65 : 1,
           note: `patch D3 ${rawScore.toFixed(4)}`,
           value: Math.round((videoMeta ? videoMeta.fakeProbability : fakeProbability) * 100),
@@ -398,8 +499,13 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
           label: '音频克隆',
           en: 'AUDIO',
           score: Number(audioMeta.fakeProbability.toFixed(3)),
+          riskLevel: audioMeta.riskLevel,
+          riskScore: audioMeta.fakeProbability,
+          risk_level: audioMeta.riskLevel,
+          risk_score: audioMeta.fakeProbability,
+          rawScore: audioRawScore,
           weight: 0.35,
-          note: `remote score ${audioRawScore.toFixed(4)}`,
+          note: `raw ${audioRawScore.toFixed(4)}`,
           value: Math.round(audioMeta.fakeProbability * 100),
           status: audioMeta.tone === 'danger' ? 'danger' : audioMeta.tone === 'warn' ? 'warn' : 'safe',
         }] : []),
@@ -433,13 +539,19 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
     verdictShort: metaInfo.verdictShort,
     tone: metaInfo.tone,
     risk: metaInfo.risk,
+    riskLevel: riskLevelFor(fakeProbability),
+    risk_level: riskLevelFor(fakeProbability),
+    riskScore: Number(fakeProbability.toFixed(4)),
+    risk_score: Number(fakeProbability.toFixed(4)),
+    rawScore,
+    scoreLabel: '综合风险分',
     score: Number(fakeProbability.toFixed(4)),
     confidence: Number(Math.max(fakeProbability, 1 - fakeProbability).toFixed(4)),
     fakeProbability: Number((fakeProbability * 100).toFixed(1)),
     confidencePercent: Number((Math.max(fakeProbability, 1 - fakeProbability) * 100).toFixed(1)),
     summary:
       kind === 'audio'
-        ? `真实模型返回音频伪造分数 ${rawScore.toFixed(4)}（越高越可疑）。${timeline.length ? `模型返回 ${timeline.length} 个窗口，已标出超过实验阈值的窗口。` : ''}当前使用实验阈值，尚未由 A 正式校准，结论仅供参考。`
+        ? `真实模型返回音频伪造分数 ${rawScore.toFixed(4)}（越高越可疑）。${timeline.length ? `模型返回 ${timeline.length} 个窗口，已标出超过实验阈值的窗口。` : ''}当前使用实验阈值，尚未正式校准，结论仅供参考。`
         : `真实视频模型返回 patch-weighted D3 分数 ${rawScore.toFixed(4)}（越低越可疑）。${timeline.length ? `视频返回 ${timeline.length} 个窗口，低于实验阈值的窗口已标出。` : ''}${audioRawScore !== null ? ` 同时抽取音轨，音频伪造分数 ${audioRawScore.toFixed(4)}（越高越可疑）。` : ' 未取得视频音轨，仅输出视觉分支。'}${audioError ? ` ${audioError}` : ''}阈值均为实验值，结论仅作辅助筛查。`,
     segments,
     segmentCount: segments.length,
@@ -448,12 +560,25 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
       ? {
           modelId: audioData.model_id || 'remote-audio',
           rawScore: audioRawScore,
-          fakeProbability: Number((audioRawScore * 100).toFixed(1)),
+          fakeProbability: Number((audioMeta.fakeProbability * 100).toFixed(1)),
+          riskScore: audioMeta.fakeProbability,
+          riskLevel: audioMeta.riskLevel,
+          risk_score: audioMeta.fakeProbability,
+          risk_level: audioMeta.riskLevel,
           verdict: audioMeta.verdict,
           verdictShort: audioMeta.verdictShort,
           windows: Array.isArray(audioData.windows) ? audioData.windows.length : 0,
           timeline: Array.isArray(audioData.windows)
-            ? audioData.windows.map((item) => ({ t: Number(item.start_seconds), value: Number(item.score) }))
+            ? audioData.windows.map((item) => {
+                const riskScore = normalizeRiskScore(item.risk_score, audioRiskFor(Number(item.score)));
+                return {
+                  t: Number(item.start_seconds),
+                  value: riskScore,
+                  score: Number(item.score),
+                  riskLevel: normalizeRiskLevel(item.risk_level, riskScore),
+                  riskScore,
+                };
+              })
             : [],
           latencyMs: Number(audioData.elapsed_ms) || null,
           error: audioError,

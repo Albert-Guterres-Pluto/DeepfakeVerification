@@ -183,14 +183,24 @@ async function enrich(report, meta) {
 
   const modalities = [];
   if (visual) {
-    modalities.push({ ...visual, weight: audio ? 0.38 : 0.7, note: `patch D3 ${Number(report.rawScore).toFixed(4)}` });
+    modalities.push({
+      ...visual,
+      weight: audio ? 0.38 : 0.7,
+      riskLevel: visual.riskLevel || (visual.score >= 0.7 ? 'high' : visual.score >= 0.35 ? 'medium' : 'low'),
+      riskScore: visual.score,
+      note: `patch D3 ${Number(report.rawScore).toFixed(4)}`,
+    });
   }
   if (audio) {
     const raw = Number(report.audioRawScore !== null && report.audioRawScore !== undefined ? report.audioRawScore : report.rawScore);
-    const audioRisk = raw >= 0.7 ? 0.9 : raw >= 0.35 ? 0.5 : 0.1;
+    const modelRisk = Number(audio.riskScore !== undefined ? audio.riskScore : audio.risk_score);
+    const audioRisk = Number.isFinite(modelRisk) ? modelRisk : raw >= 0.7 ? 0.9 : raw >= 0.35 ? 0.5 : 0.1;
     modalities.push({
       ...audio,
       score: audioRisk,
+      riskLevel: audio.riskLevel || (audioRisk >= 0.7 ? 'high' : audioRisk >= 0.35 ? 'medium' : 'low'),
+      riskScore: audioRisk,
+      rawScore: raw,
       value: Math.round(audioRisk * 100),
       displayValue: Number((raw * 100).toFixed(1)),
       displayUnit: 'raw %',
@@ -204,6 +214,8 @@ async function enrich(report, meta) {
     label: '时序一致性',
     en: 'TEMPORAL',
     score: Number(temporal.score.toFixed(3)),
+    riskLevel: temporal.score >= 0.7 ? 'high' : temporal.score >= 0.35 ? 'medium' : 'low',
+    riskScore: temporal.score,
     weight: visual && audio ? 0.23 : visual ? 0.2 : 0.1,
     note: `窗口波动 ${temporal.deviation.toFixed(3)}，起始偏差 ${temporal.startOffset === null ? '—' : temporal.startOffset.toFixed(2) + 's'}`,
     value: Math.round(temporal.score * 100),
@@ -214,6 +226,8 @@ async function enrich(report, meta) {
     label: '元数据',
     en: 'METADATA',
     score: Number(metadata.score.toFixed(3)),
+    riskLevel: metadata.score >= 0.7 ? 'high' : metadata.score >= 0.35 ? 'medium' : 'low',
+    riskScore: metadata.score,
     weight: visual && audio ? 0.12 : visual ? 0.1 : 0.1,
     note: metadata.notes.length ? metadata.notes.join('；') : '容器与流参数未见异常',
     value: Math.round(metadata.score * 100),
@@ -223,16 +237,12 @@ async function enrich(report, meta) {
   const totalWeight = modalities.reduce((sum, item) => sum + item.weight, 0);
   const normalized = modalities.map((item) => ({ ...item, weight: item.weight / totalWeight }));
   const fakeProbability = normalized.reduce((sum, item) => sum + item.score * item.weight, 0);
-  const lowConfidenceAudio = !visual && audio && Number(report.audioRawScore !== null && report.audioRawScore !== undefined ? report.audioRawScore : report.rawScore) < 0.1;
-  let verdict = fakeProbability >= 0.7 ? 'forged' : fakeProbability >= 0.35 ? 'suspicious' : 'authentic';
-  if (lowConfidenceAudio) verdict = 'unknown';
+  const verdict = fakeProbability >= 0.7 ? 'forged' : fakeProbability >= 0.35 ? 'suspicious' : 'authentic';
   const labels = verdict === 'forged'
     ? { label: '高度疑似伪造', short: '伪造', tone: 'danger', risk: '高风险', action: '四维融合达到伪造阈值；建议保全原件并人工复核。' }
     : verdict === 'suspicious'
       ? { label: '疑似伪造', short: '疑似', tone: 'warn', risk: '中风险', action: '四维融合落在灰区；建议人工复核，不要只看单一维度。' }
-      : verdict === 'unknown'
-        ? { label: '未判定（音频低置信）', short: '未判定', tone: 'warn', risk: '待评估', action: '音频模型分数过低，低于有效区分范围；不能据此判真实，需要人工复核或换音频模型。' }
-        : { label: '未发现伪造迹象', short: '真实', tone: 'safe', risk: '低风险', action: '四维融合低于可疑阈值；仍建议保留证据链并抽检。' };
+      : { label: '未发现伪造迹象', short: '真实', tone: 'safe', risk: '低风险', action: '四维融合低于可疑阈值；仍建议保留证据链并抽检。' };
 
   report.modalities = normalized;
   report.verdict = verdict;
@@ -241,15 +251,18 @@ async function enrich(report, meta) {
   report.tone = labels.tone;
   report.risk = labels.risk;
   report.action = labels.action;
-  report.audioLowConfidence = Boolean(lowConfidenceAudio);
   report.fakeProbability = Number((fakeProbability * 100).toFixed(1));
+  report.riskScore = Number(fakeProbability.toFixed(4));
+  report.risk_score = Number(fakeProbability.toFixed(4));
+  report.riskLevel = fakeProbability >= 0.7 ? 'high' : fakeProbability >= 0.35 ? 'medium' : 'low';
+  report.risk_level = report.riskLevel;
   report.scoreLabel = '综合风险分';
   report.score = Number(fakeProbability.toFixed(4));
   report.confidence = Number(Math.max(fakeProbability, 1 - fakeProbability).toFixed(4));
   report.confidencePercent = Number((Math.max(fakeProbability, 1 - fakeProbability) * 100).toFixed(1));
   report.technical = facts;
   report.checks = [...(report.checks || []), ...buildChecks(facts, temporal, metadata)];
-  report.summary = `四维融合：视觉 ${visual ? Math.round(visual.score * 100) : '—'}、音频 ${audio ? Math.round(audio.score * 100) : '—'}、时序 ${Math.round(temporal.score * 100)}、元数据 ${Math.round(metadata.score * 100)}；加权后 ${report.fakeProbability}%。时序基于 ${temporal.windowCount} 个窗口和音视频起始/时长偏差，元数据来自 ffprobe 实际解析。${lowConfidenceAudio ? ' 音频原始分低于 0.10，处于低置信区，不能据此判真实。' : ''}`;
+  report.summary = `四维融合：视觉 ${visual ? Math.round(visual.score * 100) : '—'}、音频原始分 ${audio ? Math.round((Number(report.audioRawScore !== null && report.audioRawScore !== undefined ? report.audioRawScore : report.rawScore)) * 100) : '—'}、时序 ${Math.round(temporal.score * 100)}、元数据 ${Math.round(metadata.score * 100)}；加权后 ${report.fakeProbability}%。时序基于 ${temporal.windowCount} 个窗口和音视频起始/时长偏差，元数据来自 ffprobe 实际解析。`;
   report.reasons = [
     ...(report.reasons || []),
     {
