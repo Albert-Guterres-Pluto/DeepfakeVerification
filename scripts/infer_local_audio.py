@@ -79,6 +79,11 @@ def score_windows(model, waveform, context_seconds=CONTEXT_SECONDS):
 
 
 if __name__ == "__main__":
+    if __package__:
+        from .inference_risk import with_risk
+    else:
+        from inference_risk import with_risk
+
     started = time.perf_counter()
     weights = Path(__file__).resolve().parents[1] / "local_models/antideepfake/weights"
     model = Detector().eval()
@@ -88,14 +93,18 @@ if __name__ == "__main__":
     windows = score_windows(model, waveform)
     print(
         json.dumps(
-            {
-                "modality": "audio",
-                "model_id": MODEL_ID,
-                "model_version": "speech-context-v2",
-                "score": max(window["score"] for window in windows),
-                "score_description": "Maximum window fake-class score; higher is more suspicious.",
-                "windows": windows,
-                "elapsed_ms": round((time.perf_counter() - started) * 1000),
-            }
+            with_risk(
+                {
+                    "modality": "audio",
+                    "model_id": MODEL_ID,
+                    "model_version": "speech-context-v2",
+                    "score": max(window["score"] for window in windows),
+                    "score_description": (
+                        "Maximum window fake-class score; higher is more suspicious."
+                    ),
+                    "windows": windows,
+                    "elapsed_ms": round((time.perf_counter() - started) * 1000),
+                }
+            )
         )
     )
