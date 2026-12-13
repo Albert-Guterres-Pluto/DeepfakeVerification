@@ -1,0 +1,237 @@
+{
+    "id":  "JW-20261213-D29B",
+    "file":  {
+                 "kind":  "video",
+                 "name":  "fake1.mp4",
+                 "size":  8723328,
+                 "type":  "video/mp4",
+                 "width":  null,
+                 "height":  null,
+                 "object":  "obs://verispect-evidence-923041/evidence/up_b053a652180994ea.mp4",
+                 "sha256":  "9eff5c1e8f55b94b32a56c0fa0f61855ee75eabf0d2e6183af5829169ebbc30b",
+                 "duration":  82.125,
+                 "sizeLabel":  "8.3 MB",
+                 "resolution":  null,
+                 "durationLabel":  "01:22"
+             },
+    "mode":  "deep",
+    "risk":  "高风险",
+    "tone":  "danger",
+    "chain":  {
+                  "cache":  "Redis · task-progress（verdict 缓存未启用）",
+                  "object":  "obs://verispect-evidence-923041/evidence/up_b053a652180994ea.mp4",
+                  "region":  "cn-north-4",
+                  "database":  "RDS for MySQL · verispect",
+                  "inference":  "remote · D3/XCLIP-16",
+                  "retention":  "演示环境 24h / 生产环境 180d",
+                  "signature":  "85b1e0c88e82aeeb207715eb842c9afe9a544427"
+              },
+    "score":  0.9,
+    "action":  "视频分数落入低分可疑段；建议结合原始母带人工复核，当前阈值仍为实验值。",
+    "caseNo":  "JW-20261213-D29B",
+    "checks":  [
+                   {
+                       "key":  "模型",
+                       "value":  "D3/XCLIP-16",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "分析范围",
+                       "value":  "视频窗口（14 个模型窗口）",
+                       "status":  "warn"
+                   },
+                   {
+                       "key":  "分数方向",
+                       "value":  "lower_is_suspicious",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "校准",
+                       "value":  "实验三段阈值：fake\u003c=1，suspicious 中间，real\u003e=4（待 A 正式校准）",
+                       "status":  "warn"
+                   },
+                   {
+                       "key":  "模型窗口",
+                       "value":  "14",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "SHA-256",
+                       "mono":  true,
+                       "value":  "9eff5c1e8f55b94b32a56c0fa0f61855ee75eabf0d2e6183af5829169ebbc30b",
+                       "status":  "pass"
+                   }
+               ],
+    "isDemo":  false,
+    "models":  {
+                   "video":  {
+                                 "id":  "D3/XCLIP-16",
+                                 "name":  "Remote Video",
+                                 "task":  "视频伪造检测",
+                                 "version":  "remote"
+                             },
+                   "fusion":  {
+                                  "id":  "remote-fusion",
+                                  "name":  "Remote Adapter",
+                                  "task":  "本地适配器映射",
+                                  "version":  "v1"
+                              }
+               },
+    "modelId":  "D3/XCLIP-16",
+    "reasons":  [
+                    {
+                        "title":  "真实模型评分",
+                        "value":  90,
+                        "detail":  "模型 D3/XCLIP-16 返回 patch-weighted D3 分数 0.844092；数值越低越偏伪造。",
+                        "metric":  "可疑度",
+                        "modality":  "视觉",
+                        "severity":  "high"
+                    },
+                    {
+                        "title":  "窗口级时间定位",
+                        "value":  14,
+                        "detail":  "模型返回 14 个窗口分数，报告可按窗口定位到可疑区间；当前粒度是窗口级，不是逐帧级。",
+                        "metric":  "模型窗口数",
+                        "modality":  "元数据",
+                        "severity":  "pass"
+                    }
+                ],
+    "summary":  "真实视频模型返回 patch-weighted D3 分数 0.8441（越低越可疑）。模型返回 14 个窗口，低于实验阈值的窗口已标出。当前使用三段实验阈值，尚未由 A 正式校准，结论仅作辅助筛查。",
+    "verdict":  "forged",
+    "evidence":  {
+                     "notes":  [
+                                   "真实远程模型结果",
+                                   "14 个模型窗口，窗口级时间定位",
+                                   "视频为窗口级分数，不是逐帧定位",
+                                   "真实检材抽帧 2 张"
+                               ],
+                     "frames":  [
+                                    {
+                                        "heat":  0.2110229730606079,
+                                        "time":  75,
+                                        "image":  "/evidence/JW-20261213-D29B/frame-1.jpg",
+                                        "index":  1,
+                                        "label":  "模型低分可疑窗口"
+                                    },
+                                    {
+                                        "heat":  0.24249981343746185,
+                                        "time":  80.06,
+                                        "image":  "/evidence/JW-20261213-D29B/frame-2.jpg",
+                                        "index":  2,
+                                        "label":  "模型低分可疑窗口"
+                                    }
+                                ],
+                     "generator":  "ffmpeg",
+                     "spectrogram":  {
+                                         "note":  "模型窗口分数",
+                                         "hotEnd":  0,
+                                         "hotStart":  0
+                                     }
+                 },
+    "feedback":  null,
+    "rawScore":  0.8440918922424316,
+    "sampleId":  null,
+    "segments":  [
+                     {
+                         "id":  "V1",
+                         "end":  78,
+                         "color":  "danger",
+                         "label":  "模型低分可疑窗口",
+                         "score":  0.2110229730606079,
+                         "start":  72
+                     },
+                     {
+                         "id":  "V2",
+                         "end":  82.125,
+                         "color":  "danger",
+                         "label":  "模型低分可疑窗口",
+                         "score":  0.24249981343746185,
+                         "start":  78
+                     }
+                 ],
+    "timeline":  [
+                     {
+                         "t":  0,
+                         "value":  0.8565617203712463
+                     },
+                     {
+                         "t":  6,
+                         "value":  0.8006182312965393
+                     },
+                     {
+                         "t":  12,
+                         "value":  1
+                     },
+                     {
+                         "t":  18,
+                         "value":  1
+                     },
+                     {
+                         "t":  24,
+                         "value":  1
+                     },
+                     {
+                         "t":  30,
+                         "value":  1
+                     },
+                     {
+                         "t":  36,
+                         "value":  1
+                     },
+                     {
+                         "t":  42,
+                         "value":  0.7024518251419067
+                     },
+                     {
+                         "t":  48,
+                         "value":  0.906785011291504
+                     },
+                     {
+                         "t":  54,
+                         "value":  1
+                     },
+                     {
+                         "t":  60,
+                         "value":  0.7772977352142334
+                     },
+                     {
+                         "t":  66,
+                         "value":  1
+                     },
+                     {
+                         "t":  72,
+                         "value":  0.2110229730606079
+                     },
+                     {
+                         "t":  78,
+                         "value":  0.24249981343746185
+                     }
+                 ],
+    "createdAt":  "2026-12-13T10:35:21.758Z",
+    "startedAt":  "2026-12-13T10:34:32.222Z",
+    "confidence":  0.9,
+    "modalities":  [
+                       {
+                           "en":  "VISUAL",
+                           "id":  "video",
+                           "note":  "D3 raw 0.8441",
+                           "label":  "视觉伪造",
+                           "score":  0.9,
+                           "value":  90,
+                           "status":  "danger",
+                           "weight":  1
+                       }
+                   ],
+    "calibration":  "provisional",
+    "completedAt":  "2026-12-13T10:35:21.758Z",
+    "processingMs":  49535,
+    "segmentCount":  2,
+    "verdictLabel":  "高度疑似伪造",
+    "verdictShort":  "伪造",
+    "analysisScope":  "视频窗口（14 个模型窗口）",
+    "modelLatencyMs":  9066,
+    "scoreDirection":  "lower_is_suspicious",
+    "calibrationNote":  "实验三段阈值：fake\u003c=1，suspicious 中间，real\u003e=4（待 A 正式校准）",
+    "fakeProbability":  90,
+    "confidencePercent":  90
+}

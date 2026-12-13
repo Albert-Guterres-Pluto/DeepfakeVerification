@@ -1,0 +1,66 @@
+[
+    {
+        "id":  "JW-20261213-91F9",
+        "file":  "hard-fake1.mp4",
+        "kind":  "video",
+        "verdict":  "suspicious",
+        "fakeProbability":  38.5,
+        "modalities":  [
+                           "video",
+                           "audio",
+                           "temporal",
+                           "metadata"
+                       ],
+        "evidenceFrames":  2,
+        "spectrum":  true
+    },
+    {
+        "id":  "JW-20261213-ADF5",
+        "file":  "hard-fake1.mp4",
+        "kind":  "video",
+        "verdict":  "suspicious",
+        "fakeProbability":  59.3,
+        "modalities":  [
+                           "video",
+                           "audio"
+                       ],
+        "evidenceFrames":  2,
+        "spectrum":  true
+    },
+    {
+        "id":  "JW-20261213-D29B",
+        "file":  "fake1.mp4",
+        "kind":  "video",
+        "verdict":  "forged",
+        "fakeProbability":  90,
+        "modalities":  [
+                           "video"
+                       ],
+        "evidenceFrames":  2,
+        "spectrum":  false
+    },
+    {
+        "id":  "JW-20261213-6FB7",
+        "file":  "zh_female_hello.wav",
+        "kind":  "audio",
+        "verdict":  "forged",
+        "fakeProbability":  100,
+        "modalities":  [
+                           "audio"
+                       ],
+        "evidenceFrames":  0,
+        "spectrum":  true
+    },
+    {
+        "id":  "JW-20261213-A092",
+        "file":  "hard-real2.mp4",
+        "kind":  "video",
+        "verdict":  "authentic",
+        "fakeProbability":  10,
+        "modalities":  [
+                           "video"
+                       ],
+        "evidenceFrames":  0,
+        "spectrum":  false
+    }
+]
