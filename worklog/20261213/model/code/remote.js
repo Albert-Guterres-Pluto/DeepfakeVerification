@@ -241,7 +241,7 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   if (kind === 'audio') {
     fakeProbability = Math.max(0, Math.min(1, rawScore));
     scoreDirection = 'higher_is_fake';
-    calibration = '实验阈值 0.70 / 0.35（待 A 正式校准）';
+    calibration = '实验阈值 0.70 / 0.35（待正式校准）';
     const windows = Array.isArray(data.windows)
       ? data.windows
           .map((item) => ({
@@ -301,7 +301,7 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
     videoMeta = videoVerdict(rawScore, fakeThreshold, realThreshold);
     fakeProbability = videoMeta.fakeProbability;
     scoreDirection = 'lower_is_suspicious';
-    calibration = `实验三段阈值：fake<=${fakeThreshold}，suspicious 中间，real>=${realThreshold}（待 A 正式校准）${audioMeta ? '；音频阈值 0.70/0.35' : '；未取得音轨'}`;
+    calibration = `实验三段阈值：fake<=${fakeThreshold}，suspicious 中间，real>=${realThreshold}（待正式校准）${audioMeta ? '；音频阈值 0.70/0.35' : '；未取得音轨'}`;
     scope = windows.length ? `视频窗口（${windows.length} 个模型窗口）` : '整段视频';
   }
 
@@ -439,7 +439,7 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
     confidencePercent: Number((Math.max(fakeProbability, 1 - fakeProbability) * 100).toFixed(1)),
     summary:
       kind === 'audio'
-        ? `真实模型返回音频伪造分数 ${rawScore.toFixed(4)}（越高越可疑）。${timeline.length ? `模型返回 ${timeline.length} 个窗口，已标出超过实验阈值的窗口。` : ''}当前使用实验阈值，尚未由 A 正式校准，结论仅供参考。`
+        ? `真实模型返回音频伪造分数 ${rawScore.toFixed(4)}（越高越可疑）。${timeline.length ? `模型返回 ${timeline.length} 个窗口，已标出超过实验阈值的窗口。` : ''}当前使用实验阈值，尚未正式校准，结论仅供参考。`
         : `真实视频模型返回 patch-weighted D3 分数 ${rawScore.toFixed(4)}（越低越可疑）。${timeline.length ? `视频返回 ${timeline.length} 个窗口，低于实验阈值的窗口已标出。` : ''}${audioRawScore !== null ? ` 同时抽取音轨，音频伪造分数 ${audioRawScore.toFixed(4)}（越高越可疑）。` : ' 未取得视频音轨，仅输出视觉分支。'}${audioError ? ` ${audioError}` : ''}阈值均为实验值，结论仅作辅助筛查。`,
     segments,
     segmentCount: segments.length,

@@ -1,9 +1,9 @@
-/* 前端数据。结构严格对齐 A 提供的返回（mock (2).txt）。
+/* 前端数据。结构严格对齐 模型接口返回值（mock (2).txt）。
    接口通了以后把 CASES 换成 fetch 结果即可，页面代码不用动。
 
-   注意：CASE_MAIN 是 A 给的原始样例，逐字照搬，没有改动任何数值。
+   注意：CASE_MAIN 是原始样例，逐字照搬，没有改动任何数值。
    另外两份是前端按同一结构派生的对照样本（语音克隆 / 真实通话），
-   只为演示对比，等 A 补真实样例后替换。 */
+   只为演示对比，等真实样例接入后替换。 */
 
 window.STAGE_NAMES = {
   UPLOAD: "安全上传",
@@ -143,7 +143,7 @@ window.CASE_MAIN = {
   feedback: null
 };
 
-/* ---------- 前端派生的对照样本（等 A 补真实样例后替换） ---------- */
+/* ---------- 前端派生的对照样本（等真实样例接入后替换） ---------- */
 window.CASE_AUDIO = (function () {
   var c = JSON.parse(JSON.stringify(window.CASE_MAIN));
   c.id = c.caseNo = "JW-20261129-A117";
@@ -271,7 +271,7 @@ window.RECENT = [
   { caseNo: "JW-20261128-A640", file: "voice_memo_20261128.wav", key: "voice-clone", level: "CAUTION", label: "存在可疑特征", score: 64.2, mode: "音频", at: "2026-11-28 09:47" }
 ];
 
-/* 模型能力页：A 返回里带了三个模型的实际版本号。 */
+/* 模型能力页：模型接口返回里带了三个模型的实际版本号。 */
 window.MODELS = [
   { role: "视觉分支", name: "VisionForge", version: "v3.2.1", task: "视觉伪造与换脸伪影", weight: 0.38 },
   { role: "音频分支", name: "AudioShield", version: "v2.4.0", task: "语音克隆与拼接检测", weight: 0.27 },

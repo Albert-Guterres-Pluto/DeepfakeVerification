@@ -1,4 +1,4 @@
-/* BFF API adapter for the C frontend. Same-origin only; never talks to the model directly. */
+/* BFF API adapter for the frontend. Same-origin only; never talks to the model directly. */
 (function () {
   'use strict';
 
@@ -56,9 +56,32 @@
     return '未判定';
   }
 
+  function cleanText(value) {
+    return String(value == null ? "" : value)
+      .replace(/待\s*A\s*正式校准/g, "待正式校准")
+      .replace(/A\s*正式校准/g, "正式校准")
+      .replace(/由\s*A\s*校准/g, "由模型侧校准");
+  }
+
   function caseFromReport(report) {
     if (!report) return null;
     var copy = JSON.parse(JSON.stringify(report));
+    copy.calibrationNote = cleanText(copy.calibrationNote);
+    copy.summary = cleanText(copy.summary);
+    copy.action = cleanText(copy.action);
+    if (Array.isArray(copy.reasons)) {
+      copy.reasons = copy.reasons.map(function (item) {
+        return Object.assign({}, item, {
+          detail: cleanText(item.detail),
+          title: cleanText(item.title)
+        });
+      });
+    }
+    if (Array.isArray(copy.checks)) {
+      copy.checks = copy.checks.map(function (item) {
+        return Object.assign({}, item, { value: cleanText(item.value) });
+      });
+    }
     var level = levelFor(copy.verdict);
     var fake = Number(copy.fakeProbability);
     if (!isFinite(fake)) fake = Math.round((Number(copy.score) || 0) * 1000) / 10;

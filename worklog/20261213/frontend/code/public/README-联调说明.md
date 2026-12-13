@@ -81,7 +81,7 @@ chain{region,object,database,cache,inference,signature,retention}
 
 要改成：
 
-- 拿到选择的文件（`el.file.files[0]`，演示样本没有真实文件，需要另处理）
+- 拿到用户选的文件（`el.file.files[0]`，演示样本没有真实文件，需要另处理）
 - 按扩展名判断走 `/v1/infer/audio` 还是 `/v1/infer/video`
 - `fetch(baseUrl + path, { method: "POST", headers: {...}, body: file })`
   请求体是**文件原始字节**，不是 FormData，不是 JSON
