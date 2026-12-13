@@ -280,10 +280,10 @@ window.MODELS = [
 ];
 
 window.DATASETS = [
-  { name: "ASVspoof 2019 LA", use: "语音合成 / 重放检测", modality: "音频", license: "学术研究使用", status: "计划使用" },
-  { name: "FakeAVCeleb", use: "换脸 + 语音克隆联合场景", modality: "音视频", license: "学术研究使用", status: "计划使用" },
-  { name: "DFDC（Meta 公开子集）", use: "视频换脸检测", modality: "视频", license: "CC BY-NC 4.0", status: "计划使用" },
-  { name: "自建模拟通话片段", use: "通话场景拼接与压缩鲁棒性", modality: "音频", license: "自行合成", status: "计划中" }
+  { name: "真人通话录音", use: "真样本对照", modality: "音频", license: "本人录制", status: "3 段 · 仅本地" },
+  { name: "半合成语音", use: "局部篡改（克隆 / 变调）", modality: "音频", license: "CosyVoice2 + 变调", status: "3 段 · 仅本地" },
+  { name: "换脸视频 easy 组", use: "明显伪造样本", modality: "视频", license: "内部测试集", status: "4 段 · 仅本地" },
+  { name: "换脸视频 hard 组", use: "难例，含已知误报", modality: "视频", license: "内部测试集", status: "3 段 · 仅本地" }
 ];
 
 /* 数值留空 = 尚未完成系统评测，页面显示「待测」。 */
@@ -301,7 +301,7 @@ window.CLOUD = [
   { name: "RDS for MySQL", use: "报告、证据与判定留痕", status: "plan" },
   { name: "对象存储 OBS", use: "原始检材落盘与证据留存", status: "plan" },
   { name: "DCS Redis", use: "任务进度与健康检查", status: "plan" },
-  { name: "ModelArts", use: "verispect-endpoint · 音视频推理", status: "plan" }
+  { name: "推理服务", use: "音视频推理 · 独立部署，可切换云端托管", status: "plan" }
 ];
 
 window.TREND = { ratio: 47.6, days: [32, 41, 38, 52, 61, 47, 55] };

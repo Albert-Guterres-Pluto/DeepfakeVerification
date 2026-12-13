@@ -68,11 +68,6 @@
         <span class="safety-text">接到陌生来电要求转账？先挂断，再用你自己保存的号码回拨核实。</span>
         <button class="safety-close" type="button" aria-label="关闭提示">×</button>
       </div>
-      <section class="hero">
-        <h1>它看得见什么，看不见什么。</h1>
-        <p>把能力的边界写清楚，比把数字写大更重要 —— 一个被误信的检测结果，可能比没有结果更危险。</p>
-      </section>
-
       <section class="card" style="margin-bottom:16px">
         <div class="card-head">
           <h2>当前能力</h2>
@@ -86,18 +81,6 @@
             <tr><td style="color:var(--dim)">不适用</td><td class="nm">司法鉴定、身份认定、平台自动封禁</td></tr>
           </tbody>
         </table>
-      </section>
-
-      <section class="card" style="margin-bottom:16px">
-        <div class="card-head">
-          <h2>评测指标</h2>
-          <span class="hint">尚未完成系统评测</span>
-        </div>
-        <div class="metric-grid" id="metrics"></div>
-        <div class="note">
-          上表数值为空 = <b>尚未完成系统评测</b>。本项目不对精度作任何承诺，
-          也不在材料中使用未经实测的数字。评测完成后数值会在这里更新，并附复现脚本路径。
-        </div>
       </section>
 
       <section class="card" style="margin-bottom:16px">
@@ -118,14 +101,14 @@
         <section class="card">
           <div class="card-head">
             <h2>数据集</h2>
-            <span class="hint">公开数据 + 自建合成</span>
+            <span class="hint">本次测试用数据</span>
           </div>
           <table>
-            <thead><tr><th>数据集</th><th>用途</th><th>模态</th><th>许可</th></tr></thead>
+            <thead><tr><th>数据集</th><th>用途</th><th>模态</th><th>来源</th></tr></thead>
             <tbody id="datasets"></tbody>
           </table>
           <div class="note">
-            原始数据不进代码仓库，只保存清单与校验值；下载需遵守各自许可条款。
+            原始音视频留在本机与对象存储，仓库只记录规模与来源；真人录音仅限队内使用，不对外分发。
           </div>
         </section>
 
@@ -155,14 +138,6 @@
 <script src="assets/ui.js"></script>
 <script>
 (function () {
-  $("#metrics").innerHTML = METRICS.map(function (m) {
-    return '<div class="metric">' +
-      '<div class="k">' + m.k + '</div>' +
-      '<div class="v">' + (m.v === null ? "待测" : m.v) + '</div>' +
-      '<div class="d">' + m.d + '</div>' +
-      '</div>';
-  }).join("");
-
   $("#models").innerHTML = MODELS.map(function (m) {
     return '<tr>' +
       '<td class="nm">' + m.role + '</td>' +

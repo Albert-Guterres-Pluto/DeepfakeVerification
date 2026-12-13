@@ -68,12 +68,7 @@
         <span class="safety-text">接到陌生来电要求转账？先挂断，再用你自己保存的号码回拨核实。</span>
         <button class="safety-close" type="button" aria-label="关闭提示">×</button>
       </div>
-      <section class="hero">
-        <h1>一条检材，走完五个关卡。</h1>
-        <p>上传、解封装、多模态推理、证据融合、报告签发 —— 每一步都留下可追溯的状态，失败也能说清是哪一步失败的。</p>
-      </section>
-
-      <section class="card" style="margin-bottom:16px">
+      <section class="card">
         <div class="card-head">
           <h2>数据流</h2>
           <span class="hint">仅展示当前实际部署</span>
@@ -91,60 +86,19 @@
           <div class="arch-arrow">↓</div>
 
           <div class="arch-row">
-            <div class="arch-box plan" id="archObs"><b>OBS</b><small>原始检材</small></div>
-            <div class="arch-arrow">→</div>
+            <div class="arch-box plan" id="archObs"><b>OBS</b><small>原始检材 / 证据图</small></div>
+            <div class="arch-arrow">·</div>
             <div class="arch-box plan" id="archRedis"><b>DCS Redis</b><small>任务进度</small></div>
-            <div class="arch-arrow">→</div>
-            <div class="arch-box plan" id="archModel"><b>ModelArts</b><small>verispect-endpoint</small></div>
+            <div class="arch-arrow">·</div>
+            <div class="arch-box plan" id="archModel"><b>推理服务</b><small>独立部署 / HTTPS 调用</small></div>
           </div>
         </div>
 
         <div class="legend2">
           <span><i class="ok">■</i>已实际接入</span>
+          <span>模型推理为独立服务，可按需切换云端托管</span>
         </div>
       </section>
-
-      <section class="card" style="margin-bottom:16px">
-        <div class="card-head">
-          <h2>系统状态</h2>
-          <span class="hint" id="healthTime">正在检查…</span>
-        </div>
-        <table class="kv" id="cloudHealth">
-          <tbody>
-            <tr><td class="k">API / BFF</td><td class="v" id="hApi">—</td></tr>
-            <tr><td class="k">RDS for MySQL</td><td class="v" id="hRds">—</td></tr>
-            <tr><td class="k">对象存储 OBS</td><td class="v" id="hObs">—</td></tr>
-            <tr><td class="k">DCS Redis</td><td class="v" id="hRedis">—</td></tr>
-            <tr><td class="k">推理引擎</td><td class="v" id="hInference">—</td></tr>
-            <tr><td class="k">报告存储</td><td class="v" id="hStorage">—</td></tr>
-            <tr><td class="k">报告数量</td><td class="v" id="hReports">—</td></tr>
-          </tbody>
-        </table>
-        <div class="note" id="healthNote">只读 BFF 的 /api/health；每 5 秒刷新，不直接连接 RDS/Redis。</div>
-        <details style="margin-top:10px">
-          <summary>查看原始 health JSON</summary>
-          <pre id="healthRaw" style="max-height:260px;overflow:auto">—</pre>
-        </details>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>云服务清单</h2>
-          <span class="hint">随部署进度更新</span>
-        </div>
-        <table>
-          <thead><tr><th>服务</th><th>用途</th><th>状态</th></tr></thead>
-          <tbody id="products"></tbody>
-        </table>
-        <div class="note">
-          本页只展示当前实际部署的服务；连接状态以 /api/health 实时结果为准。
-        </div>
-      </section>
-
-      <div class="note" style="margin-top:16px">
-        为什么把架构摆出来：取证类工具的可信度不只来自模型，也来自「每一步都可追溯」。
-        一个说不清结果怎么来的工具，模型再准也不该被信任。
-      </div>
     </div>
   </main>
 </div>
@@ -154,80 +108,24 @@
 <script src="assets/api.js"></script>
 <script>
 (function () {
-  var live = { api: false, rds: false, redis: false, obs: false, model: false };
-
-  function productOn(name) {
-    if (name.indexOf("RDS") >= 0) return live.rds;
-    if (name.indexOf("Redis") >= 0) return live.redis;
-    if (name.indexOf("OBS") >= 0) return live.obs;
-    if (name.indexOf("ECS") >= 0 || name.indexOf("云服务器") >= 0) return live.api;
-    if (name.indexOf("ModelArts") >= 0 || name.indexOf("推理") >= 0) return live.model;
-    return false;
-  }
-
-  function renderProducts() {
-    $("#products").innerHTML = CLOUD.map(function (c) {
-      var on = productOn(c.name);
-      var tagHtml = on
-        ? '<span class="tag real">已接入</span>'
-        : '<span class="tag unknown">未连接</span>';
-      return '<tr><td class="nm">' + c.name + '</td><td>' + c.use + '</td><td>' + tagHtml + '</td></tr>';
-    }).join("");
-  }
-
+  // 数据流图里的方框按 /api/health 的实时结果点亮；读不到就保持虚线。
   function setArch(id, on) {
-    var el = $("#" + id);
+    var el = document.getElementById(id);
     if (el) el.className = "arch-box " + (on ? "on" : "plan");
   }
 
-  function label(value) {
-    if (value === "ok") return '<span class="tag real">正常</span>';
-    if (value === "remote") return '<span class="tag real">真实模型</span>';
-    if (value === "demo-engine") return '<span class="tag unknown">演示引擎</span>';
-    if (value === "not_configured") return '<span class="tag unknown">未配置</span>';
-    if (value === "error") return '<span class="tag fake">异常</span>';
-    return value || "—";
-  }
-
-  renderProducts();
-
   async function refresh() {
-    if (!window.API) {
-      $("#healthTime").textContent = "API 适配层未加载";
-      return;
-    }
+    if (!window.API) return;
     try {
       var data = await API.health();
-      var checks = data.checks || {};
-      live.api = checks.api === "ok";
-      live.rds = checks.rds === "ok";
-      live.redis = checks.redis === "ok";
-      live.obs = checks.obs === "ok";
-      live.model = checks.inference === "remote";
-
-      $("#hApi").innerHTML = label(checks.api);
-      $("#hRds").innerHTML = label(checks.rds);
-      $("#hObs").innerHTML = label(checks.obs);
-      $("#hRedis").innerHTML = label(checks.redis);
-      $("#hInference").innerHTML = label(checks.inference);
-      $("#hStorage").textContent = (data.storage && data.storage.driver) || "—";
-      $("#hReports").textContent = (data.storage && data.storage.reports) || 0;
-      $("#healthTime").textContent = "更新于 " + new Date().toLocaleTimeString("zh-CN", { hour12: false });
-      $("#healthRaw").textContent = JSON.stringify(data, null, 2);
-      $("#healthNote").textContent = "只读 BFF 的 /api/health；每 5 秒刷新。RDS=" + (checks.rds || "—") +
-        "，OBS=" + (checks.obs || "—") + "，Redis=" + (checks.redis || "—") +
-        "，模型=" + (checks.inference || "—") + "。";
-
-      setArch("archBff", live.api);
-      setArch("archRds", live.rds);
-      setArch("archObs", live.obs);
-      setArch("archRedis", live.redis);
-      setArch("archModel", live.model);
-      renderProducts();
+      var c = data.checks || {};
+      setArch("archBff", c.api === "ok");
+      setArch("archRds", c.rds === "ok");
+      setArch("archObs", c.obs === "ok");
+      setArch("archRedis", c.redis === "ok");
+      setArch("archModel", c.inference === "remote");
     } catch (error) {
-      $("#healthTime").textContent = "检查失败";
-      $("#healthNote").textContent = error.message || "无法读取 /api/health";
-      renderProducts();
+      // 连不上就保持示意图，不显示错误
     }
   }
 
