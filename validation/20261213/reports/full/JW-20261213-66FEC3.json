@@ -1,0 +1,349 @@
+{
+  "id": "JW-20261213-66FEC3",
+  "file": {
+    "kind": "audio",
+    "name": "audio-half-december.wav",
+    "size": 1681004,
+    "type": "audio/wav",
+    "width": null,
+    "height": null,
+    "object": "obs://verispect-evidence-3afbc2/evidence/up_864078b125d0a5fc.wav",
+    "sha256": "bde28c5dbdd014077891b9fdab59820677a9189aec6dce04f95b7e73efee1b12",
+    "duration": 52.53,
+    "sizeLabel": "1.6 MB",
+    "resolution": null,
+    "durationLabel": "00:52"
+  },
+  "mode": "deep",
+  "risk": "高风险",
+  "tone": "danger",
+  "audio": null,
+  "chain": {
+    "cache": "Redis · task-progress（verdict 缓存未启用）",
+    "object": "obs://verispect-evidence-3afbc2/evidence/up_864078b125d0a5fc.wav",
+    "region": "cn-north-4",
+    "database": "RDS for MySQL · verispect",
+    "inference": "remote · nii-yamagishilab/wav2vec-small-anti-deepfake",
+    "retention": "演示环境 24h / 生产环境 180d",
+    "signature": "dcd0a011fd677ae9448ca27946fd1af1e279ec47"
+  },
+  "score": 0.7645,
+  "action": "四维融合达到伪造阈值；建议保全原件并人工复核。",
+  "caseNo": "JW-20261213-66FEC3",
+  "checks": [
+    {
+      "key": "模型",
+      "value": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+      "status": "pass"
+    },
+    {
+      "key": "分析范围",
+      "value": "整段音频（9 个模型窗口）",
+      "status": "warn"
+    },
+    {
+      "key": "分数方向",
+      "value": "higher_is_fake",
+      "status": "pass"
+    },
+    {
+      "key": "校准",
+      "value": "实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（BFF 按原始分计算）",
+      "status": "warn"
+    },
+    {
+      "key": "模型窗口",
+      "value": "9",
+      "status": "pass"
+    },
+    {
+      "key": "SHA-256",
+      "mono": true,
+      "value": "bde28c5dbdd014077891b9fdab59820677a9189aec6dce04f95b7e73efee1b12",
+      "status": "pass"
+    },
+    {
+      "key": "音频流",
+      "value": "pcm_s16le · 16000 Hz · 1 ch",
+      "status": "pass"
+    },
+    {
+      "key": "容器",
+      "value": "wav",
+      "status": "pass"
+    },
+    {
+      "key": "时序窗口",
+      "value": "9 个",
+      "status": "pass"
+    }
+  ],
+  "isDemo": false,
+  "models": {
+    "audio": {
+      "id": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+      "name": "Remote Audio",
+      "task": "音频反欺骗",
+      "version": "remote"
+    },
+    "fusion": {
+      "id": "remote-fusion",
+      "name": "Remote Adapter",
+      "task": "本地适配器映射",
+      "version": "v1"
+    }
+  },
+  "modelId": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+  "reasons": [
+    {
+      "title": "真实模型评分",
+      "value": 94,
+      "detail": "模型 nii-yamagishilab/wav2vec-small-anti-deepfake 返回 伪造分数 0.943926；数值越高越偏伪造。",
+      "metric": "伪造分数",
+      "modality": "音频",
+      "severity": "high"
+    },
+    {
+      "title": "窗口级时间定位",
+      "value": 9,
+      "detail": "模型返回 9 个窗口分数，报告可按窗口定位到可疑区间；当前粒度是窗口级，不是逐帧级。",
+      "metric": "模型窗口数",
+      "modality": "元数据",
+      "severity": "pass"
+    },
+    {
+      "title": "时序一致性",
+      "value": 45,
+      "detail": "窗口分数标准差 0.2514；音视频起始偏差 无音轨；时长差 —。",
+      "metric": "时序风险",
+      "modality": "时序",
+      "severity": "medium"
+    },
+    {
+      "title": "元数据一致性",
+      "value": 0,
+      "detail": "ffprobe：wav；视频 无；音频 pcm_s16le 16000Hz 1ch。未发现封装异常。",
+      "metric": "元数据风险",
+      "modality": "元数据",
+      "severity": "pass"
+    }
+  ],
+  "summary": "四维融合：视觉 —、音频原始分 94、时序 45、元数据 0；加权后 76.5%。时序基于 9 个窗口和音视频起始/时长偏差，元数据来自 ffprobe 实际解析。",
+  "verdict": "forged",
+  "evidence": {
+    "notes": [
+      "真实远程模型结果",
+      "9 个模型窗口，窗口级时间定位"
+    ],
+    "frames": [],
+    "generator": "ffmpeg",
+    "spectrogram": {
+      "note": "检材音频频谱图",
+      "image": "/evidence/JW-20261213-66FEC3/spectrum.png",
+      "hotEnd": 0,
+      "hotStart": 0
+    }
+  },
+  "feedback": null,
+  "rawScore": 0.9439255595207214,
+  "sampleId": null,
+  "segments": [
+    {
+      "id": "W1",
+      "end": 52.53,
+      "color": "danger",
+      "label": "模型高风险窗口",
+      "score": 0.9,
+      "start": 48,
+      "riskLevel": "high",
+      "riskScore": 0.9,
+      "risk_level": "high",
+      "risk_score": 0.9
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "score": 0.003900717245414853,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 6,
+      "score": 0.00005481431435327977,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 12,
+      "score": 0.00009735815547173844,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 18,
+      "score": 0.00017966292216442523,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 24,
+      "score": 0.0000994462679955177,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 30,
+      "score": 0.0003804774896707386,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 36,
+      "score": 0.00011614816321525724,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 42,
+      "score": 0.0005618245340883732,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 48,
+      "score": 0.9439255595207214,
+      "value": 0.9,
+      "riskLevel": "high",
+      "riskScore": 0.9,
+      "risk_level": "high",
+      "risk_score": 0.9,
+      "modelRiskLevel": "high",
+      "modelRiskScore": 0.9
+    }
+  ],
+  "createdAt": "2026-12-13T14:15:38.209Z",
+  "riskLevel": "high",
+  "riskScore": 0.7645,
+  "startedAt": "2026-12-13T14:15:24.713Z",
+  "technical": {
+    "size": 1681004,
+    "audio": {
+      "codec": "pcm_s16le",
+      "start": null,
+      "channels": 1,
+      "duration": 52.53,
+      "sampleRate": 16000
+    },
+    "video": null,
+    "bitRate": 256006,
+    "duration": 52.53,
+    "formatName": "wav",
+    "startOffset": null,
+    "durationMismatch": null
+  },
+  "confidence": 0.7645,
+  "modalities": [
+    {
+      "en": "AUDIO",
+      "id": "audio",
+      "note": "raw 0.9439 · 风险带 90",
+      "label": "音频克隆",
+      "score": 0.9,
+      "value": 90,
+      "status": "danger",
+      "weight": 0.8,
+      "rawScore": 0.9439255595207214,
+      "riskLevel": "high",
+      "riskScore": 0.9,
+      "risk_level": "high",
+      "risk_score": 0.9,
+      "displayUnit": "raw %",
+      "displayValue": 94.4
+    },
+    {
+      "en": "TEMPORAL",
+      "id": "temporal",
+      "note": "窗口波动 0.251，起始偏差 —",
+      "label": "时序一致性",
+      "score": 0.445,
+      "value": 45,
+      "status": "warn",
+      "weight": 0.1,
+      "riskLevel": "medium",
+      "riskScore": 0.44512951471415446
+    },
+    {
+      "en": "METADATA",
+      "id": "metadata",
+      "note": "容器与流参数未见异常",
+      "label": "元数据",
+      "score": 0,
+      "value": 0,
+      "status": "safe",
+      "weight": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0
+    }
+  ],
+  "risk_level": "high",
+  "risk_score": 0.7645,
+  "scoreLabel": "综合风险分",
+  "calibration": "provisional",
+  "completedAt": "2026-12-13T14:15:38.209Z",
+  "processingMs": 13496,
+  "segmentCount": 1,
+  "verdictLabel": "高度疑似伪造",
+  "verdictShort": "伪造",
+  "analysisScope": "整段音频（9 个模型窗口）",
+  "audioRawScore": null,
+  "modelLatencyMs": 3665,
+  "modelRiskLevel": "high",
+  "modelRiskScore": 0.9,
+  "scoreDirection": "higher_is_fake",
+  "calibrationNote": "实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（BFF 按原始分计算）",
+  "fakeProbability": 76.5,
+  "model_risk_level": "high",
+  "model_risk_score": 0.9,
+  "confidencePercent": 76.5
+}

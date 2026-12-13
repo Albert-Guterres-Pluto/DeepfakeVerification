@@ -17,6 +17,7 @@ manifest.json  文件 SHA-256 清单
 
 - [13 份音视频全量报告](docs/full-assets-20261213.md)
 - [全量结果 JSON](reports/all-assets-20261213.json)
+- [13 份完整报告 JSON](reports/full/)
 - [展示视频](screenshots/VeriSpect-demo-20261213.mp4)
 
 本次全量验证暴露了两个非模型问题：四维加权会稀释单模态高风险；音频模型在城南/外公半合成样本上 raw 分数低于原声。详见全量报告。

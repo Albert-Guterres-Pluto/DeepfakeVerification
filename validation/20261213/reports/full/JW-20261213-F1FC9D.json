@@ -1,0 +1,655 @@
+{
+  "id": "JW-20261213-F1FC9D",
+  "file": {
+    "kind": "audio",
+    "name": "audio-real-waigong-16k.wav",
+    "size": 7123588,
+    "type": "audio/wav",
+    "width": null,
+    "height": null,
+    "object": "obs://verispect-evidence-3afbc2/evidence/up_e9d91c899c7ea528.wav",
+    "sha256": "52d8e7a90df86180de51b6d2d311066afc73f5dbacc5e2e0fb2c4310fb76fd21",
+    "duration": 222.6096875,
+    "sizeLabel": "6.8 MB",
+    "resolution": null,
+    "durationLabel": "03:42"
+  },
+  "mode": "deep",
+  "risk": "低风险",
+  "tone": "safe",
+  "audio": null,
+  "chain": {
+    "cache": "Redis · task-progress（verdict 缓存未启用）",
+    "object": "obs://verispect-evidence-3afbc2/evidence/up_e9d91c899c7ea528.wav",
+    "region": "cn-north-4",
+    "database": "RDS for MySQL · verispect",
+    "inference": "remote · nii-yamagishilab/wav2vec-small-anti-deepfake",
+    "retention": "演示环境 24h / 生产环境 180d",
+    "signature": "4f0c7824135f59377b42dbc9f660e58452972428"
+  },
+  "score": 0.08,
+  "action": "四维融合低于可疑阈值；仍建议保留证据链并抽检。",
+  "caseNo": "JW-20261213-F1FC9D",
+  "checks": [
+    {
+      "key": "模型",
+      "value": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+      "status": "pass"
+    },
+    {
+      "key": "分析范围",
+      "value": "整段音频（38 个模型窗口）",
+      "status": "warn"
+    },
+    {
+      "key": "分数方向",
+      "value": "higher_is_fake",
+      "status": "pass"
+    },
+    {
+      "key": "校准",
+      "value": "实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（BFF 按原始分计算）",
+      "status": "warn"
+    },
+    {
+      "key": "模型窗口",
+      "value": "38",
+      "status": "pass"
+    },
+    {
+      "key": "SHA-256",
+      "mono": true,
+      "value": "52d8e7a90df86180de51b6d2d311066afc73f5dbacc5e2e0fb2c4310fb76fd21",
+      "status": "pass"
+    },
+    {
+      "key": "音频流",
+      "value": "pcm_s16le · 16000 Hz · 1 ch",
+      "status": "pass"
+    },
+    {
+      "key": "容器",
+      "value": "wav",
+      "status": "pass"
+    },
+    {
+      "key": "时序窗口",
+      "value": "38 个",
+      "status": "pass"
+    }
+  ],
+  "isDemo": false,
+  "models": {
+    "audio": {
+      "id": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+      "name": "Remote Audio",
+      "task": "音频反欺骗",
+      "version": "remote"
+    },
+    "fusion": {
+      "id": "remote-fusion",
+      "name": "Remote Adapter",
+      "task": "本地适配器映射",
+      "version": "v1"
+    }
+  },
+  "modelId": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+  "reasons": [
+    {
+      "title": "真实模型评分",
+      "value": 9,
+      "detail": "模型 nii-yamagishilab/wav2vec-small-anti-deepfake 返回 伪造分数 0.092194；数值越高越偏伪造。",
+      "metric": "伪造分数",
+      "modality": "音频",
+      "severity": "pass"
+    },
+    {
+      "title": "窗口级时间定位",
+      "value": 38,
+      "detail": "模型返回 38 个窗口分数，报告可按窗口定位到可疑区间；当前粒度是窗口级，不是逐帧级。",
+      "metric": "模型窗口数",
+      "modality": "元数据",
+      "severity": "pass"
+    },
+    {
+      "title": "时序一致性",
+      "value": 0,
+      "detail": "窗口分数标准差 0.0000；音视频起始偏差 无音轨；时长差 —。",
+      "metric": "时序风险",
+      "modality": "时序",
+      "severity": "pass"
+    },
+    {
+      "title": "元数据一致性",
+      "value": 0,
+      "detail": "ffprobe：wav；视频 无；音频 pcm_s16le 16000Hz 1ch。未发现封装异常。",
+      "metric": "元数据风险",
+      "modality": "元数据",
+      "severity": "pass"
+    }
+  ],
+  "summary": "四维融合：视觉 —、音频原始分 9、时序 0、元数据 0；加权后 8%。时序基于 38 个窗口和音视频起始/时长偏差，元数据来自 ffprobe 实际解析。",
+  "verdict": "authentic",
+  "evidence": {
+    "notes": [
+      "真实远程模型结果",
+      "38 个模型窗口，窗口级时间定位"
+    ],
+    "frames": [],
+    "generator": "ffmpeg",
+    "spectrogram": {
+      "note": "检材音频频谱图",
+      "image": "/evidence/JW-20261213-F1FC9D/spectrum.png",
+      "hotEnd": 0,
+      "hotStart": 0
+    }
+  },
+  "feedback": null,
+  "rawScore": 0.09219392389059068,
+  "sampleId": null,
+  "segments": [],
+  "timeline": [
+    {
+      "t": 0,
+      "score": 0.00271640345454216,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 6,
+      "score": 0.00137494842056185,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 12,
+      "score": 0.046509429812431335,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 18,
+      "score": 0.0006332228658720851,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 24,
+      "score": 0.0028241213876754045,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 30,
+      "score": 0.000905946537386626,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 36,
+      "score": 0.0061813355423510075,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 42,
+      "score": 0.0000639247809886001,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 48,
+      "score": 0.000016787747881608084,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 54,
+      "score": 0.000784846197348088,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 60,
+      "score": 0.000940761878155172,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 66,
+      "score": 0.013192965649068356,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 72,
+      "score": 0.00008050163160078228,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 78,
+      "score": 0.005962289869785309,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 84,
+      "score": 0.09219392389059068,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 90,
+      "score": 0.00007007541717030108,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 96,
+      "score": 0.00007540415390394628,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 102,
+      "score": 0.003794571151956916,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 108,
+      "score": 0.0015842777211219072,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 114,
+      "score": 0.00974737387150526,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 120,
+      "score": 0.0025046304799616337,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 126,
+      "score": 0.03139398619532585,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 132,
+      "score": 0.00047297030687332153,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 138,
+      "score": 0.00007882375211920589,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 144,
+      "score": 0.000030285307730082422,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 150,
+      "score": 0.04383111745119095,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 156,
+      "score": 0.0017289697425439954,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 162,
+      "score": 0.002844200935214758,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 168,
+      "score": 0.000791051599662751,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 174,
+      "score": 0.00022749298659618944,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 180,
+      "score": 0.00003839549754047766,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 186,
+      "score": 0.0032504715491086245,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 192,
+      "score": 0.0004478914197534323,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 198,
+      "score": 0.0004411483823787421,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 204,
+      "score": 0.0035450425930321217,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 210,
+      "score": 0.0005016386276111007,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 216,
+      "score": 0.0012806558515876532,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    },
+    {
+      "t": 222,
+      "score": 0.009250154718756676,
+      "value": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "modelRiskLevel": "low",
+      "modelRiskScore": 0.1
+    }
+  ],
+  "createdAt": "2026-12-13T14:17:25.558Z",
+  "riskLevel": "low",
+  "riskScore": 0.08,
+  "startedAt": "2026-12-13T14:16:53.670Z",
+  "technical": {
+    "size": 7123588,
+    "audio": {
+      "codec": "pcm_s16le",
+      "start": null,
+      "channels": 1,
+      "duration": 222.609688,
+      "sampleRate": 16000
+    },
+    "video": null,
+    "bitRate": 256002,
+    "duration": 222.609688,
+    "formatName": "wav",
+    "startOffset": null,
+    "durationMismatch": null
+  },
+  "confidence": 0.92,
+  "modalities": [
+    {
+      "en": "AUDIO",
+      "id": "audio",
+      "note": "raw 0.0922 · 风险带 10",
+      "label": "音频克隆",
+      "score": 0.1,
+      "value": 10,
+      "status": "safe",
+      "weight": 0.8,
+      "rawScore": 0.09219392389059068,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "displayUnit": "raw %",
+      "displayValue": 9.2
+    },
+    {
+      "en": "TEMPORAL",
+      "id": "temporal",
+      "note": "窗口波动 0.000，起始偏差 —",
+      "label": "时序一致性",
+      "score": 0,
+      "value": 0,
+      "status": "safe",
+      "weight": 0.1,
+      "riskLevel": "low",
+      "riskScore": 9.992007221626408e-17
+    },
+    {
+      "en": "METADATA",
+      "id": "metadata",
+      "note": "容器与流参数未见异常",
+      "label": "元数据",
+      "score": 0,
+      "value": 0,
+      "status": "safe",
+      "weight": 0.1,
+      "riskLevel": "low",
+      "riskScore": 0
+    }
+  ],
+  "risk_level": "low",
+  "risk_score": 0.08,
+  "scoreLabel": "综合风险分",
+  "calibration": "provisional",
+  "completedAt": "2026-12-13T14:17:25.558Z",
+  "processingMs": 31888,
+  "segmentCount": 0,
+  "verdictLabel": "未发现伪造迹象",
+  "verdictShort": "真实",
+  "analysisScope": "整段音频（38 个模型窗口）",
+  "audioRawScore": null,
+  "modelLatencyMs": 11942,
+  "modelRiskLevel": "low",
+  "modelRiskScore": 0.1,
+  "scoreDirection": "higher_is_fake",
+  "calibrationNote": "实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（BFF 按原始分计算）",
+  "fakeProbability": 8,
+  "model_risk_level": "low",
+  "model_risk_score": 0.1,
+  "confidencePercent": 92
+}

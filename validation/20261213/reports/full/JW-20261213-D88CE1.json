@@ -1,0 +1,381 @@
+{
+  "id": "JW-20261213-D88CE1",
+  "file": {
+    "kind": "video",
+    "name": "video-hard-real1.mp4",
+    "size": 1204927,
+    "type": "video/mp4",
+    "width": null,
+    "height": null,
+    "object": "obs://verispect-evidence-3afbc2/evidence/up_360105c2ac063336.mp4",
+    "sha256": "7ceadb164b769615b78c5348d001f2ce3db49beee2f3cccd2fd697e1dd1cce2c",
+    "duration": 13.25,
+    "sizeLabel": "1.1 MB",
+    "resolution": null,
+    "durationLabel": "00:13"
+  },
+  "mode": "deep",
+  "risk": "中风险",
+  "tone": "warn",
+  "audio": {
+    "error": null,
+    "modelId": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+    "verdict": "authentic",
+    "windows": 3,
+    "rawScore": 0.017875006422400475,
+    "timeline": [
+      {
+        "t": 0,
+        "score": 0.00023536528169643137,
+        "value": 0.1,
+        "riskLevel": "low",
+        "riskScore": 0.1
+      },
+      {
+        "t": 6,
+        "score": 0.0006376292440108955,
+        "value": 0.1,
+        "riskLevel": "low",
+        "riskScore": 0.1
+      },
+      {
+        "t": 12,
+        "score": 0.017875006422400475,
+        "value": 0.1,
+        "riskLevel": "low",
+        "riskScore": 0.1
+      }
+    ],
+    "latencyMs": 2371,
+    "riskLevel": "low",
+    "riskScore": 0.1,
+    "risk_level": "low",
+    "risk_score": 0.1,
+    "verdictShort": "真实",
+    "fakeProbability": 10
+  },
+  "chain": {
+    "cache": "Redis · task-progress（verdict 缓存未启用）",
+    "object": "obs://verispect-evidence-3afbc2/evidence/up_360105c2ac063336.mp4",
+    "region": "cn-north-4",
+    "database": "RDS for MySQL · verispect",
+    "inference": "remote · D3/XCLIP-16",
+    "retention": "演示环境 24h / 生产环境 180d",
+    "signature": "ac0ab2b0d2a3b4273db33ca126cea3a7745c236e"
+  },
+  "score": 0.4026,
+  "action": "四维融合落在灰区；建议人工复核，不要只看单一维度。",
+  "caseNo": "JW-20261213-D88CE1",
+  "checks": [
+    {
+      "key": "模型",
+      "value": "D3/XCLIP-16",
+      "status": "pass"
+    },
+    {
+      "key": "分析范围",
+      "value": "视频窗口（3 个模型窗口）",
+      "status": "warn"
+    },
+    {
+      "key": "分数方向",
+      "value": "lower_is_suspicious",
+      "status": "pass"
+    },
+    {
+      "key": "校准",
+      "value": "实验三段阈值：fake<=1，suspicious 中间，real>=4（BFF 按原始分计算；待正式校准）；音频阈值 0.70/0.35",
+      "status": "warn"
+    },
+    {
+      "key": "模型窗口",
+      "value": "3",
+      "status": "pass"
+    },
+    {
+      "key": "SHA-256",
+      "mono": true,
+      "value": "7ceadb164b769615b78c5348d001f2ce3db49beee2f3cccd2fd697e1dd1cce2c",
+      "status": "pass"
+    },
+    {
+      "key": "视频流",
+      "value": "h264 · 720×1080 · 29.97 fps",
+      "status": "pass"
+    },
+    {
+      "key": "音频流",
+      "value": "aac · 48000 Hz · 2 ch",
+      "status": "pass"
+    },
+    {
+      "key": "容器",
+      "value": "mov,mp4,m4a,3gp,3g2,mj2",
+      "status": "pass"
+    },
+    {
+      "key": "音视频起始偏差",
+      "value": "0.000 s",
+      "status": "pass"
+    },
+    {
+      "key": "音视频时长差",
+      "value": "0.008 s",
+      "status": "pass"
+    },
+    {
+      "key": "时序窗口",
+      "value": "3 个",
+      "status": "pass"
+    }
+  ],
+  "isDemo": false,
+  "models": {
+    "audio": {
+      "id": "nii-yamagishilab/wav2vec-small-anti-deepfake",
+      "name": "Remote Audio",
+      "task": "视频音轨反欺骗",
+      "version": "remote"
+    },
+    "video": {
+      "id": "D3/XCLIP-16",
+      "name": "Remote Video",
+      "task": "视频伪造检测",
+      "version": "remote"
+    },
+    "fusion": {
+      "id": "remote-fusion",
+      "name": "Remote Adapter",
+      "task": "本地适配器映射",
+      "version": "v1"
+    }
+  },
+  "modelId": "D3/XCLIP-16",
+  "reasons": [
+    {
+      "title": "真实模型评分",
+      "value": 62,
+      "detail": "模型 D3/XCLIP-16 返回 patch-weighted D3 分数 0.746631；数值越低越偏伪造。",
+      "metric": "可疑度",
+      "modality": "视觉",
+      "severity": "medium"
+    },
+    {
+      "title": "音频分支评分",
+      "value": 2,
+      "detail": "从视频抽取音轨后，音频模型返回伪造分数 0.017875（越高越可疑），判定为真实。",
+      "metric": "音频伪造分数",
+      "modality": "音频",
+      "severity": "pass"
+    },
+    {
+      "title": "窗口级时间定位",
+      "value": 3,
+      "detail": "模型返回 3 个窗口分数，报告可按窗口定位到可疑区间；当前粒度是窗口级，不是逐帧级。",
+      "metric": "模型窗口数",
+      "modality": "元数据",
+      "severity": "pass"
+    },
+    {
+      "title": "时序一致性",
+      "value": 15,
+      "detail": "窗口分数标准差 0.1886；音视频起始偏差 0.000 s；时长差 0.008 s。",
+      "metric": "时序风险",
+      "modality": "时序",
+      "severity": "pass"
+    },
+    {
+      "title": "元数据一致性",
+      "value": 0,
+      "detail": "ffprobe：mov,mp4,m4a,3gp,3g2,mj2；视频 h264 720×1080；音频 aac 48000Hz 2ch。未发现封装异常。",
+      "metric": "元数据风险",
+      "modality": "元数据",
+      "severity": "pass"
+    }
+  ],
+  "summary": "四维融合：视觉 90、音频原始分 2、时序 15、元数据 0；加权后 40.3%。时序基于 3 个窗口和音视频起始/时长偏差，元数据来自 ffprobe 实际解析。",
+  "verdict": "suspicious",
+  "evidence": {
+    "notes": [
+      "真实远程模型结果",
+      "3 个模型窗口，窗口级时间定位",
+      "视频为窗口级分数，不是逐帧定位",
+      "真实检材抽帧 1 张"
+    ],
+    "frames": [
+      {
+        "heat": 0.9,
+        "time": 12.63,
+        "image": "/evidence/JW-20261213-D88CE1/frame-1.jpg",
+        "index": 1,
+        "label": "模型高风险窗口"
+      }
+    ],
+    "generator": "ffmpeg",
+    "spectrogram": {
+      "note": "视频音轨频谱图",
+      "image": "/evidence/JW-20261213-D88CE1/spectrum.png",
+      "hotEnd": 0,
+      "hotStart": 0
+    }
+  },
+  "feedback": null,
+  "rawScore": 0.7466309070587158,
+  "sampleId": null,
+  "segments": [
+    {
+      "id": "V1",
+      "end": 13.25,
+      "color": "danger",
+      "label": "模型高风险窗口",
+      "score": 0.9,
+      "start": 12,
+      "riskLevel": "high",
+      "riskScore": 0.9,
+      "risk_level": "high",
+      "risk_score": 0.9
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0,
+      "score": 1.2737528085708618,
+      "value": 0.5,
+      "riskLevel": "medium",
+      "riskScore": 0.5,
+      "risk_level": "medium",
+      "risk_score": 0.5,
+      "modelRiskLevel": "medium",
+      "modelRiskScore": 0.5
+    },
+    {
+      "t": 6,
+      "score": 3.1830027103424072,
+      "value": 0.5,
+      "riskLevel": "medium",
+      "riskScore": 0.5,
+      "risk_level": "medium",
+      "risk_score": 0.5,
+      "modelRiskLevel": "medium",
+      "modelRiskScore": 0.5
+    },
+    {
+      "t": 12,
+      "score": 0.7466309070587158,
+      "value": 0.9,
+      "riskLevel": "high",
+      "riskScore": 0.9,
+      "risk_level": "high",
+      "risk_score": 0.9,
+      "modelRiskLevel": "high",
+      "modelRiskScore": 0.9
+    }
+  ],
+  "createdAt": "2026-12-13T14:22:05.469Z",
+  "riskLevel": "medium",
+  "riskScore": 0.4026,
+  "startedAt": "2026-12-13T14:21:51.636Z",
+  "technical": {
+    "size": 1204927,
+    "audio": {
+      "codec": "aac",
+      "start": 0,
+      "channels": 2,
+      "duration": 13.205333,
+      "sampleRate": 48000
+    },
+    "video": {
+      "fps": 29.970200085142615,
+      "codec": "h264",
+      "start": 0,
+      "width": 720,
+      "height": 1080,
+      "duration": 13.213125
+    },
+    "bitRate": 729485,
+    "duration": 13.214,
+    "formatName": "mov,mp4,m4a,3gp,3g2,mj2",
+    "startOffset": 0,
+    "durationMismatch": 0.007792000000000243
+  },
+  "audioError": null,
+  "confidence": 0.5974,
+  "modalities": [
+    {
+      "en": "VISUAL",
+      "id": "video",
+      "note": "patch D3 0.7466",
+      "label": "视觉伪造",
+      "score": 0.9,
+      "value": 90,
+      "status": "danger",
+      "weight": 0.38,
+      "rawScore": 0.7466309070587158,
+      "riskLevel": "high",
+      "riskScore": 0.9,
+      "risk_level": "high",
+      "risk_score": 0.9
+    },
+    {
+      "en": "AUDIO",
+      "id": "audio",
+      "note": "raw 0.0179 · 风险带 10",
+      "label": "音频克隆",
+      "score": 0.1,
+      "value": 10,
+      "status": "safe",
+      "weight": 0.27,
+      "rawScore": 0.017875006422400475,
+      "riskLevel": "low",
+      "riskScore": 0.1,
+      "risk_level": "low",
+      "risk_score": 0.1,
+      "displayUnit": "raw %",
+      "displayValue": 1.8
+    },
+    {
+      "en": "TEMPORAL",
+      "id": "temporal",
+      "note": "窗口波动 0.189，起始偏差 0.00s",
+      "label": "时序一致性",
+      "score": 0.146,
+      "value": 15,
+      "status": "safe",
+      "weight": 0.23,
+      "riskLevel": "low",
+      "riskScore": 0.1456770412636353
+    },
+    {
+      "en": "METADATA",
+      "id": "metadata",
+      "note": "容器与流参数未见异常",
+      "label": "元数据",
+      "score": 0,
+      "value": 0,
+      "status": "safe",
+      "weight": 0.12,
+      "riskLevel": "low",
+      "riskScore": 0
+    }
+  ],
+  "risk_level": "medium",
+  "risk_score": 0.4026,
+  "scoreLabel": "综合风险分",
+  "calibration": "provisional",
+  "completedAt": "2026-12-13T14:22:05.469Z",
+  "processingMs": 13833,
+  "segmentCount": 1,
+  "verdictLabel": "疑似伪造",
+  "verdictShort": "疑似",
+  "analysisScope": "视频窗口（3 个模型窗口）",
+  "audioRawScore": 0.017875006422400475,
+  "modelLatencyMs": 2153,
+  "modelRiskLevel": "high",
+  "modelRiskScore": 0.9,
+  "scoreDirection": "lower_is_suspicious",
+  "calibrationNote": "实验三段阈值：fake<=1，suspicious 中间，real>=4（BFF 按原始分计算；待正式校准）；音频阈值 0.70/0.35",
+  "fakeProbability": 40.3,
+  "model_risk_level": "high",
+  "model_risk_score": 0.9,
+  "confidencePercent": 59.7
+}
