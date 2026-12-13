@@ -50,3 +50,6 @@ reference/tools/source/
 reference/tools/pages/
 # Local model deployment (source code, weights, samples)
 local_models/
+
+# Local deployment state and secrets
+app/.auto-deploy-stack/

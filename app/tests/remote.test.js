@@ -64,3 +64,35 @@ test('audio high score is forged', () => {
   assert.equal(report.verdict, 'forged');
   assert.equal(report.timeline.length, 1);
 });
+
+test('audio threshold boundaries map to 0.1 / 0.5 / 0.9 risk', () => {
+  const make = (score) => __test.buildReport({
+    meta: { ...meta, fileName: 'sample.wav', mime: 'audio/wav' },
+    kind: 'audio',
+    duration: 6,
+    data: { score, model_id: 'wav2vec', windows: [{ start_seconds: 0, end_seconds: 6, score }] },
+    elapsedMs: 100,
+    startedAt: new Date().toISOString(),
+  });
+  assert.equal(make(0.34).fakeProbability, 10);
+  assert.equal(make(0.35).fakeProbability, 50);
+  assert.equal(make(0.69).fakeProbability, 50);
+  assert.equal(make(0.70).fakeProbability, 90);
+});
+
+test('video threshold boundaries map to 0.9 / 0.5 / 0.1 risk', () => {
+  const make = (score) => __test.buildReport({
+    meta,
+    kind: 'video',
+    duration: 6,
+    data: videoData(score),
+    audioData: null,
+    audioError: 'no audio',
+    elapsedMs: 100,
+    startedAt: new Date().toISOString(),
+  });
+  assert.equal(make(1.0).fakeProbability, 90);
+  assert.equal(make(1.01).fakeProbability, 50);
+  assert.equal(make(3.99).fakeProbability, 50);
+  assert.equal(make(4.0).fakeProbability, 10);
+});

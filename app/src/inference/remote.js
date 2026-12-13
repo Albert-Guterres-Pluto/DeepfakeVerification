@@ -184,6 +184,18 @@ function verdictFor(fakeProbability) {
   };
 }
 
+function audioRiskFor(score) {
+  if (score >= 0.70) return 0.9;
+  if (score >= 0.35) return 0.5;
+  return 0.1;
+}
+
+function videoRiskFor(score, fakeThreshold, realThreshold) {
+  if (score <= fakeThreshold) return 0.9;
+  if (score < realThreshold) return 0.5;
+  return 0.1;
+}
+
 function videoVerdict(score, fakeThreshold, realThreshold) {
   if (score <= fakeThreshold) {
     return {
@@ -226,9 +238,11 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   }
   const audioRawScore = audioData && Number.isFinite(Number(audioData.score)) ? Number(audioData.score) : null;
   const audioProbability = audioRawScore === null ? null : Math.max(0, Math.min(1, audioRawScore));
+  const audioRisk = audioProbability === null ? null : audioRiskFor(audioProbability);
   const audioMeta = audioProbability === null ? null : {
-    ...verdictFor(audioProbability),
-    fakeProbability: audioProbability,
+    ...verdictFor(audioRisk),
+    fakeProbability: audioRisk,
+    rawScore: audioProbability,
   };
 
   let fakeProbability;
@@ -239,9 +253,9 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   let segments = [];
   let videoMeta = null;
   if (kind === 'audio') {
-    fakeProbability = Math.max(0, Math.min(1, rawScore));
+    fakeProbability = audioRiskFor(rawScore);
     scoreDirection = 'higher_is_fake';
-    calibration = '实验阈值 0.70 / 0.35（待正式校准）';
+    calibration = '实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（待正式校准）';
     const windows = Array.isArray(data.windows)
       ? data.windows
           .map((item) => ({
@@ -258,7 +272,7 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
         id: `W${index + 1}`,
         start: item.start,
         end: item.end,
-        score: item.score,
+        score: audioRiskFor(item.score),
         label: '模型高可疑窗口',
         color: 'danger',
       }));
@@ -360,7 +374,7 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
         action: '至少一路落在实验灰区，建议人工复核，不要仅凭单一模态下结论。',
       };
     }
-    fakeProbability = videoMeta.fakeProbability * 0.65 + audioProbability * 0.35;
+    fakeProbability = videoMeta.fakeProbability * 0.65 + audioMeta.fakeProbability * 0.35;
   }
   const reportId = dateId();
   const createdAt = new Date().toISOString();
@@ -448,7 +462,8 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
       ? {
           modelId: audioData.model_id || 'remote-audio',
           rawScore: audioRawScore,
-          fakeProbability: Number((audioRawScore * 100).toFixed(1)),
+          fakeProbability: Number((audioMeta.fakeProbability * 100).toFixed(1)),
+          riskScore: audioMeta.fakeProbability,
           verdict: audioMeta.verdict,
           verdictShort: audioMeta.verdictShort,
           windows: Array.isArray(audioData.windows) ? audioData.windows.length : 0,
