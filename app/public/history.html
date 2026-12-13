@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/brand/logo-cd-1.svg">
+<title>检测记录 · 取证台</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("dfv.theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+    if (localStorage.getItem("dfv.senior") === "1") {
+      document.documentElement.setAttribute("data-senior", "1");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <img class="brand-mark mark-day" src="assets/brand/logo-cd-1.svg" alt="CautionDanger">
+          <img class="brand-mark mark-night" src="assets/brand/logo-cd-3.svg" alt="">
+      <div>
+        <div class="brand-name">取证台</div>
+        <div class="brand-sub">DEEPFAKE FORENSICS</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">工作台</div>
+      <a href="index.html"><span class="dot"></span>检测中心</a>
+      <a class="active" href="history.html"><span class="dot"></span>检测记录</a>
+      <a href="model.html"><span class="dot"></span>模型能力</a>
+      <a href="cloud.html"><span class="dot"></span>云上架构</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="crumb">工作台<span>/</span><b>检测记录</b></div>
+      <span class="top-note">公益项目 · 免费使用 · 检测结果为模拟数据</span>
+      <div class="display-set top-tools">
+        <button class="disp-btn" id="themeBtn" type="button" aria-pressed="false">
+          <span class="ico">☾</span><span class="txt">黑夜模式</span>
+        </button>
+        <button class="disp-btn" id="seniorBtn" type="button" aria-pressed="false">
+          <span class="ico">大</span><span class="txt">老年模式</span>
+        </button>
+      </div>
+    </header>
+
+          <div class="main">
+
+      <div class="safety-bar" id="safetyBar">
+        <svg class="safety-ico" viewBox="0 0 24 24" width="17" height="17" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.6 L21.4 20.2 H2.6 Z"/>
+          <path d="M12 9.6 V14.2"/>
+          <circle cx="12" cy="17.4" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+
+        <span class="safety-text">接到陌生来电要求转账？先挂断，再用你自己保存的号码回拨核实。</span>
+        <button class="safety-close" type="button" aria-label="关闭提示">×</button>
+      </div>
+      <section class="hero">
+        <h1>每一次鉴别，都留痕。</h1>
+        <p>检材、结论、证据与四模态分数全部可回溯。任何一条记录都能重新打开，看到当时的完整判定过程。</p>
+      </section>
+
+      <div class="summary" id="summary"></div>
+      <div class="note" id="historyStatus" style="margin-bottom:14px">正在读取报告库状态…</div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>全部记录</h2>
+          <span class="hint" id="countHint"></span>
+        </div>
+
+        <div class="filters" id="filters">
+          <button class="on" data-f="all">全部</button>
+          <button data-f="DANGER">DANGER</button>
+          <button data-f="CAUTION">CAUTION</button>
+          <button data-f="SAFE">SAFE</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th><th>检材</th><th>结论</th><th>置信度</th><th>模态</th><th>时间</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+
+      <div class="note">
+        记录来自 BFF 报告库；检测结果仅作辅助筛查，不构成任何身份判断依据。
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-mask" id="chainMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="chainTitle">
+    <div class="modal-head">
+      <span>证据链</span>
+      <span class="mono" id="chainCase"></span>
+    </div>
+    <div class="modal-title" id="chainTitle">报告取证链</div>
+    <table class="kv" id="chainTable" style="margin-top:12px"></table>
+    <div class="modal-note">字段来自报告本身；前端只展示，不修改。</div>
+    <div class="modal-actions">
+      <button class="btn-primary" type="button" id="chainClose">关闭</button>
+      <a class="btn-ghost" id="chainOpen" href="history.html" style="text-decoration:none;display:inline-block">打开完整报告</a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(async function () {
+  var filter = "all";
+  var rowsData = [];
+  if (window.API) {
+    try {
+      var remote = await API.reports(100);
+      rowsData = API.rowsFromReports(remote);
+    } catch (e) { /* fall back below */ }
+  }
+  if (!rowsData.length) rowsData = window.allRecords();
+
+  var health = null;
+  try { health = window.API ? await API.health() : null; } catch (e) { /* ignore */ }
+  if (health) {
+    var checks = health.checks || {};
+    var label = function (v) {
+      if (v === "ok" || v === "remote") return "正常";
+      if (v === "not_configured") return "未配置";
+      if (v === "demo-engine") return "演示引擎";
+      if (v === "error") return "异常";
+      return v || "—";
+    };
+    $("#historyStatus").textContent = "存储：" + ((health.storage && health.storage.driver) || "—") +
+      " · RDS：" + label(checks.rds) +
+      " · Redis：" + label(checks.redis) +
+      " · 模型：" + label(checks.inference) +
+      " · 报告数：" + ((health.storage && health.storage.reports) || 0);
+  } else {
+    $("#historyStatus").textContent = "报告库状态不可用；记录列表已尝试从 /api/reports 读取。";
+  }
+
+  function countOf(v) {
+    return rowsData.filter(function (r) { return r.level === v; }).length;
+  }
+
+  $("#summary").innerHTML =
+    '<div class="cell"><div class="k">累计检材</div><div class="v">' + rowsData.length + '</div></div>' +
+    '<div class="cell fake"><div class="k">DANGER</div><div class="v">' + countOf("DANGER") + '</div></div>' +
+    '<div class="cell unknown"><div class="k">CAUTION</div><div class="v">' + countOf("CAUTION") + '</div></div>' +
+    '<div class="cell real"><div class="k">SAFE</div><div class="v">' + countOf("SAFE") + '</div></div>';
+
+  function render() {
+    var list = rowsData.filter(function (r) { return filter === "all" || r.level === filter; });
+    $("#countHint").textContent = list.length + " 条 · 报告库";
+
+    if (!list.length) {
+      $("#rows").innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--dim)">这个分类下还没有记录。</td></tr>';
+      return;
+    }
+
+    $("#rows").innerHTML = list.map(function (r) {
+      var cls = r.level === "DANGER" ? "fake" : r.level === "CAUTION" ? "unknown" : "real";
+      return '<tr>' +
+        '<td class="mono">' + r.caseNo + '</td>' +
+        '<td class="nm">' + r.file + '</td>' +
+        '<td><span class="tag ' + cls + '">' + r.level + '</span>' +
+          '<div style="font-size:11px;color:var(--dim);margin-top:2px">' + r.label + '</div></td>' +
+        '<td class="mono">' + r.score.toFixed(1) + '%</td>' +
+        '<td>' + r.mode + '</td>' +
+        '<td class="mono">' + r.at + '</td>' +
+        '<td><a href="' + (r.reportId
+          ? "result.html?id=" + encodeURIComponent(r.reportId)
+          : "result.html?case=" + r.key +
+            "&no=" + encodeURIComponent(r.caseNo || "") +
+            "&fn=" + encodeURIComponent(r.file || "")) +
+          '" style="color:var(--accent)">查看</a>' +
+          (r.reportId ? ' · <a href="#" data-chain="' + encodeURIComponent(r.reportId) + '" style="color:var(--accent)">证据链</a>' : '') +
+          '</td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  $("#filters").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-f]");
+    if (!btn) return;
+    filter = btn.dataset.f;
+    $$("#filters button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+    render();
+  });
+
+  function showChain(report) {
+    var c = report.chain || {};
+    var rows = [
+      ["报告编号", report.id || report.caseNo],
+      ["数据库", c.database],
+      ["缓存", c.cache],
+      ["对象存储", c.object],
+      ["推理端点", c.inference],
+      ["证据摘要", c.signature],
+      ["留存策略", c.retention],
+      ["模型", report.modelId || ""],
+      ["处理耗时", report.processingMs ? report.processingMs + " ms" : ""]
+    ].filter(function (row) { return row[1]; });
+    $("#chainCase").textContent = report.id || report.caseNo || "";
+    $("#chainTitle").textContent = report.verdictLabel || "报告取证链";
+    $("#chainOpen").href = "result.html?id=" + encodeURIComponent(report.id || report.caseNo);
+    $("#chainTable").innerHTML = rows.map(function (row) {
+      var mono = /RDS|Redis|remote|obs:|^[0-9a-f]{16,}$/i.test(String(row[1]));
+      return '<tr><td class="k">' + row[0] + '</td><td class="v' + (mono ? " mono" : "") + '">' + row[1] + '</td></tr>';
+    }).join("");
+    $("#chainMask").classList.add("show");
+  }
+
+  $("#rows").addEventListener("click", async function (e) {
+    var link = e.target.closest("[data-chain]");
+    if (!link) return;
+    e.preventDefault();
+    try {
+      var report = await API.report(decodeURIComponent(link.dataset.chain));
+      showChain(report);
+    } catch (error) {
+      alert("读取证据链失败：" + error.message);
+    }
+  });
+
+  $("#chainClose").addEventListener("click", function () {
+    $("#chainMask").classList.remove("show");
+  });
+  $("#chainMask").addEventListener("click", function (e) {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove("show");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

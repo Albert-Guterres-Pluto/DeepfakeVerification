@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配色方案对比</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .page { max-width: 1180px; margin: 0 auto; padding: 44px 32px 80px; }
+  h1.big { font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
+  .lead { color: var(--muted); margin: 8px 0 40px; font-size: 14px; }
+
+  .schemes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 1000px) { .schemes { grid-template-columns: 1fr; } }
+
+  .scheme {
+    border-radius: 22px; padding: 22px 22px 24px;
+    background: var(--bg); border: 1px solid var(--line);
+  }
+  .scheme .name { font-size: 12px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .scheme .desc { font-size: 12.5px; color: var(--muted); margin: 6px 0 18px; line-height: 1.7; }
+
+  .mini { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 16px; padding: 18px; }
+  .mini .kicker { font-size: 9.5px; letter-spacing: .22em; color: var(--dim); }
+  .mini h3 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; margin-top: 8px; color: var(--text); }
+  .mini p { font-size: 12px; color: var(--muted); line-height: 1.75; margin-top: 8px; }
+
+  .verdict-m { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; }
+  .verdict-m .v { font-family: var(--mono); font-size: 34px; font-weight: 600; letter-spacing: -.03em; color: var(--danger); }
+  .verdict-m .t { font-size: 12px; color: var(--dim); }
+
+  .tags-m { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tags-m .tag { font-size: 10.5px; padding: 3px 10px; }
+
+  .bars-m { display: flex; gap: 5px; align-items: flex-end; height: 34px; margin-top: 16px; }
+  .bars-m i { flex: 1; background: var(--chart-a); border-radius: 2px 2px 0 0; }
+  .bars-m i.hot { background: var(--danger); opacity: .75; }
+
+  .btn-m {
+    margin-top: 16px; display: inline-block;
+    background: var(--text); color: var(--bg);
+    border-radius: 999px; padding: 8px 18px; font-size: 12px;
+  }
+  .swatches { display: flex; gap: 6px; margin-top: 16px; }
+  .swatches span { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); }
+
+  /* ---- A 暖白纸感（当前） ---- */
+  .s-a { --bg: #faf8f5; --panel: #ffffff; --text: #1a1815; --muted: #6b655c; --dim: #a09a90;
+         --line: #e6e0d7; --line-soft: #eee9e1; --accent: #b5623c; --danger: #b4443c;
+         --ok: #4f7a5e; --warn: #a8802f; --chart-a: #d9b9a8;
+         --tag-fake-bg: #fbeeea; --tag-fake-fg: #9c3b32; --tag-fake-line: #ecd7d1;
+         --tag-real-bg: #eef4ef; --tag-real-fg: #3f6b52; --tag-real-line: #d8e4db;
+         --tag-unknown-bg: #f8f2e5; --tag-unknown-fg: #8a6520; --tag-unknown-line: #e9ddc6; }
+
+  /* ---- B 冷灰取证 ---- */
+  .s-b { --bg: #f4f6f8; --panel: #ffffff; --text: #12171c; --muted: #5c6a75; --dim: #93a1ab;
+         --line: #dde4ea; --line-soft: #e8edf2; --accent: #1f5f8b; --danger: #b23a3a;
+         --ok: #3c7a5e; --warn: #9a7420; --chart-a: #b9cdda;
+         --tag-fake-bg: #fbeeed; --tag-fake-fg: #97302f; --tag-fake-line: #edd8d6;
+         --tag-real-bg: #edf4f0; --tag-real-fg: #33674f; --tag-real-line: #d5e5dc;
+         --tag-unknown-bg: #f8f2e4; --tag-unknown-fg: #7f5f18; --tag-unknown-line: #e8ddc3; }
+
+  /* ---- C 纯白 + 橙 ---- */
+  .s-c { --bg: #fbfbfa; --panel: #ffffff; --text: #0e0e0e; --muted: #6e6e6e; --dim: #a3a3a0;
+         --line: #e8e8e6; --line-soft: #f0f0ee; --accent: #d4552b; --danger: #c13b2f;
+         --ok: #3f7a5c; --warn: #a5761b; --chart-a: #dcd4cf;
+         --tag-fake-bg: #fdefec; --tag-fake-fg: #a13326; --tag-fake-line: #f0d8d3;
+         --tag-real-bg: #eef4f0; --tag-real-fg: #356a4f; --tag-real-line: #d8e6de;
+         --tag-unknown-bg: #f8f2e3; --tag-unknown-fg: #8a6416; --tag-unknown-line: #eae0c8; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1 class="big">配色方案</h1>
+  <p class="lead">三套，同一套版式。看哪一套更像你们想做的产品。</p>
+
+  <div class="schemes">
+
+    <section class="scheme s-a">
+      <div class="name">方案 A</div>
+      <div class="desc">暖白纸感 · 现在的配色<br>陶土红点缀，偏温和，适合「公益、可信」。</div>
+      <div class="mini">
+        <div class="kicker">分析报告</div>
+        <h3>高度疑似伪造</h3>
+        <p>视觉模态检测到下颌融合边界周期性抖动，口型与语音存在稳定相位偏移。</p>
+        <div class="verdict-m"><span class="v">92%</span><span class="t">伪造概率</span></div>
+        <div class="tags-m">
+          <span class="tag fake">DANGER</span>
+          <span class="tag unknown">CAUTION</span>
+          <span class="tag real">SAFE</span>
+        </div>
+        <div class="bars-m"><i style="height:60%"></i><i style="height:35%"></i><i class="hot" style="height:92%"></i><i style="height:48%"></i><i class="hot" style="height:80%"></i><i style="height:30%"></i><i style="height:55%"></i></div>
+        <span class="btn-m">查看详细报告</span>
+      </div>
+      <div class="swatches">
+        <span style="background:#faf8f5"></span><span style="background:#1a1815"></span>
+        <span style="background:#b5623c"></span><span style="background:#b4443c"></span>
+        <span style="background:#4f7a5e"></span><span style="background:#a8802f"></span>
+      </div>
+    </section>
+
+    <section class="scheme s-b">
+      <div class="name">方案 B</div>
+      <div class="desc">冷灰取证 · 偏临床<br>蓝灰像实验室和档案柜，专业感更强，温度更低。</div>
+      <div class="mini">
+        <div class="kicker">分析报告</div>
+        <h3>高度疑似伪造</h3>
+        <p>视觉模态检测到下颌融合边界周期性抖动，口型与语音存在稳定相位偏移。</p>
+        <div class="verdict-m"><span class="v">92%</span><span class="t">伪造概率</span></div>
+        <div class="tags-m">
+          <span class="tag fake">DANGER</span>
+          <span class="tag unknown">CAUTION</span>
+          <span class="tag real">SAFE</span>
+        </div>
+        <div class="bars-m"><i style="height:60%"></i><i style="height:35%"></i><i class="hot" style="height:92%"></i><i style="height:48%"></i><i class="hot" style="height:80%"></i><i style="height:30%"></i><i style="height:55%"></i></div>
+        <span class="btn-m">查看详细报告</span>
+      </div>
+      <div class="swatches">
+        <span style="background:#f4f6f8"></span><span style="background:#12171c"></span>
+        <span style="background:#1f5f8b"></span><span style="background:#b23a3a"></span>
+        <span style="background:#3c7a5e"></span><span style="background:#9a7420"></span>
+      </div>
+    </section>
+
+    <section class="scheme s-c">
+      <div class="name">方案 C</div>
+      <div class="desc">纯白 + 橙 · 最接近 ins<br>几乎无色，只剩黑白和一点橙。干净到有点冷。</div>
+      <div class="mini">
+        <div class="kicker">分析报告</div>
+        <h3>高度疑似伪造</h3>
+        <p>视觉模态检测到下颌融合边界周期性抖动，口型与语音存在稳定相位偏移。</p>
+        <div class="verdict-m"><span class="v">92%</span><span class="t">伪造概率</span></div>
+        <div class="tags-m">
+          <span class="tag fake">DANGER</span>
+          <span class="tag unknown">CAUTION</span>
+          <span class="tag real">SAFE</span>
+        </div>
+        <div class="bars-m"><i style="height:60%"></i><i style="height:35%"></i><i class="hot" style="height:92%"></i><i style="height:48%"></i><i class="hot" style="height:80%"></i><i style="height:30%"></i><i style="height:55%"></i></div>
+        <span class="btn-m">查看详细报告</span>
+      </div>
+      <div class="swatches">
+        <span style="background:#fbfbfa"></span><span style="background:#0e0e0e"></span>
+        <span style="background:#d4552b"></span><span style="background:#c13b2f"></span>
+        <span style="background:#3f7a5c"></span><span style="background:#a5761b"></span>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="lead" style="margin-top:36px">
+    也可以混：比如用 B 的冷灰底 + C 的橙点缀。
+  </p>
+</div>
+</body>
+</html>

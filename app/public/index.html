@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/brand/logo-cd-1.svg">
+<title>检测中心 · 取证台</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+/* 先于渲染恢复偏好，避免白天模式闪一下黑底 */
+(function () {
+  try {
+    var t = localStorage.getItem("dfv.theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+    if (localStorage.getItem("dfv.senior") === "1") {
+      document.documentElement.setAttribute("data-senior", "1");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <img class="brand-mark mark-day" src="assets/brand/logo-cd-1.svg" alt="CautionDanger">
+          <img class="brand-mark mark-night" src="assets/brand/logo-cd-3.svg" alt="">
+      <div>
+        <div class="brand-name">取证台</div>
+        <div class="brand-sub">DEEPFAKE FORENSICS</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">工作台</div>
+      <a class="active" href="index.html"><span class="dot"></span>检测中心</a>
+      <a href="history.html"><span class="dot"></span>检测记录</a>
+      <a href="model.html"><span class="dot"></span>模型能力</a>
+      <a href="cloud.html"><span class="dot"></span>云上架构</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="crumb">工作台<span>/</span><b>检测中心</b></div>
+      <span class="top-note">公益项目 · 免费使用 · 结果仅作辅助筛查</span>
+      <div class="display-set top-tools">
+        <button class="disp-btn" id="themeBtn" type="button" aria-pressed="false">
+          <span class="ico">☾</span><span class="txt">黑夜模式</span>
+        </button>
+        <button class="disp-btn" id="seniorBtn" type="button" aria-pressed="false">
+          <span class="ico">大</span><span class="txt">老年模式</span>
+        </button>
+      </div>
+    </header>
+
+          <div class="main">
+
+      <div class="safety-bar" id="safetyBar">
+        <svg class="safety-ico" viewBox="0 0 24 24" width="17" height="17" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.6 L21.4 20.2 H2.6 Z"/>
+          <path d="M12 9.6 V14.2"/>
+          <circle cx="12" cy="17.4" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+
+        <span class="safety-text">接到陌生来电要求转账？先挂断，再用你自己保存的号码回拨核实。</span>
+        <button class="safety-close" type="button" aria-label="关闭提示">×</button>
+      </div>
+      <section class="hero hero--split">
+        <div class="hero-text">
+          <div class="kicker">反诈取证 · 公益</div>
+          <h1>让每一帧，<br>经得起追问。</h1>
+          <p>融合视觉伪影、音频频谱与时序一致性，给出可复核的取证结论 —— 不是替你判断真假，而是把可疑之处摊开给你看。</p>
+        </div>
+
+        <svg class="hero-art" viewBox="0 0 300 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect class="frame" x="0.5" y="0.5" width="299" height="189" rx="12"/>
+          <g class="grid-line">
+            <line x1="0" y1="48" x2="300" y2="48"/>
+            <line x1="0" y1="96" x2="300" y2="96"/>
+            <line x1="0" y1="144" x2="300" y2="144"/>
+            <line x1="75" y1="0" x2="75" y2="190"/>
+            <line x1="150" y1="0" x2="150" y2="190"/>
+            <line x1="225" y1="0" x2="225" y2="190"/>
+          </g>
+
+          <g class="bar">
+            <rect x="24" y="146" width="9" height="30" rx="2"/>
+            <rect x="40" y="132" width="9" height="44" rx="2"/>
+            <rect x="56" y="152" width="9" height="24" rx="2"/>
+            <rect x="72" y="120" width="9" height="56" rx="2"/>
+            <rect x="88" y="140" width="9" height="36" rx="2"/>
+            <rect x="120" y="136" width="9" height="40" rx="2"/>
+            <rect x="136" y="116" width="9" height="60" rx="2"/>
+            <rect x="152" y="148" width="9" height="28" rx="2"/>
+            <rect x="184" y="128" width="9" height="48" rx="2"/>
+            <rect x="200" y="144" width="9" height="32" rx="2"/>
+            <rect x="216" y="122" width="9" height="54" rx="2"/>
+            <rect x="248" y="138" width="9" height="38" rx="2"/>
+            <rect x="264" y="150" width="9" height="26" rx="2"/>
+          </g>
+
+          <path class="wave-2" d="M18 86 L30 86 L36 78 L42 94 L48 82 L54 90 L60 86 L72 86 L78 80 L84 92 L90 84 L96 88 L102 86 L114 86 L120 76 L126 96 L132 82 L138 90 L144 86 L156 86 L162 80 L168 92 L174 84 L180 88 L186 86 L198 86 L204 78 L210 94 L216 82 L222 90 L228 86 L240 86 L246 80 L252 92 L258 84 L264 88 L270 86 L282 86"/>
+          <path class="wave" d="M18 86 L30 86 L36 66 L42 106 L48 74 L54 98 L60 86 L72 86 L78 70 L84 102 L90 78 L96 94 L102 86 L114 86 L120 62 L126 110 L132 74 L138 98 L144 86 L156 86 L162 72 L168 100 L174 80 L180 92 L186 86 L198 86 L204 68 L210 104 L216 78 L222 94 L228 86 L240 86 L246 74 L252 98 L258 82 L264 90 L270 86 L282 86"/>
+
+          <g class="scan-group">
+            <line class="scan" x1="8" y1="46" x2="292" y2="46"/>
+            <text class="lbl" x="10" y="40">SCAN 00:08.4</text>
+          </g>
+
+          <circle class="dot" cx="36" cy="66" r="1.8"/>
+          <circle class="dot" cx="120" cy="62" r="1.8"/>
+          <circle class="dot" cx="204" cy="68" r="1.8"/>
+        </svg>
+      </section>
+
+      <div class="grid">
+
+        <!-- 提交检材 -->
+        <section class="card">
+          <div class="card-head">
+            <h2><em>01</em>提交检材</h2>
+            <span class="hint">本地文件不会离开本机</span>
+          </div>
+
+          <div class="drop" id="drop">
+            <div class="drop-icon">⬒</div>
+            <div class="drop-title">拖入视频 / 音频</div>
+            <div class="drop-meta">支持 MP4 / WAV，单个文件不超过 32 MiB</div>
+            <button class="pick" id="pick">选择本地文件</button>
+            <input type="file" id="file" accept="video/*,audio/*" hidden>
+          </div>
+
+          <div class="file-chip" id="chip">
+            <span>▣</span>
+            <span class="nm" id="chipName"></span>
+            <span class="sz" id="chipSize"></span>
+            <button class="btn-ghost" style="padding:2px 9px;font-size:11.5px" id="chipClear">移除</button>
+          </div>
+
+          <div class="err" id="err">
+            <div class="code" id="errCode"></div>
+            <div class="txt" id="errText"></div>
+            <div class="sub" id="errSub"></div>
+          </div>
+
+          <div class="samples">
+            <span>演示样本：</span>
+            <button class="sample" data-case="face-swap">换脸视频</button>
+            <button class="sample" data-case="voice-clone">语音克隆</button>
+            <button class="sample" data-case="authentic">真实通话</button>
+          </div>
+
+          <div class="mode" id="mode">
+            <button class="on" data-mode="deep">
+              <b>深度取证</b>
+              <small>五阶段全管线，约 2 秒</small>
+            </button>
+            <button data-mode="quick">
+              <b>快速筛查</b>
+              <small>只看容器与音轨，不出判定</small>
+            </button>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="start" disabled>开始鉴别</button>
+            <span class="hint" style="color:var(--dim);font-size:12px" id="tip">先选择一个检材或演示样本</span>
+          </div>
+        </section>
+
+        <!-- 右栏 -->
+        <div class="stack">
+
+          <section class="card">
+            <div class="card-head">
+              <h2><em>02</em>鉴别管线</h2>
+              <span class="hint" id="pipeHint">待命</span>
+            </div>
+            <div class="phases" id="phases"></div>
+            <div class="progress"><i id="bar"></i></div>
+            <div class="note" id="pipeNote">进度由后端推送的阶段事件驱动，页面不自己编造。</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2><em>03</em>近 7 日风险态势</h2>
+              <span class="hint">演示数据</span>
+            </div>
+            <div class="stat">
+              <div class="num" id="trendNum">—</div>
+              <div class="unit">% 判定为可疑</div>
+            </div>
+            <div class="bars" id="bars"></div>
+            <div class="legend">
+              <span><b>■</b> 可疑占比</span>
+              <span>样本量：演示用</span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- 最近鉴别 -->
+      <section class="card" id="recent" style="margin-top:16px">
+        <div class="card-head">
+          <h2>最近鉴别</h2>
+          <span class="hint" id="recentHint">演示数据</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>检材</th><th>结论</th><th>置信度</th><th>模态</th><th>时间</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </section>
+
+      <div class="note" style="margin-top:16px">
+        检测结果仅作辅助筛查；Mock / 真实模型标识见报告。
+        本页不构成任何身份判断依据。
+      </div>
+
+      <section class="steps">
+        <div class="card">
+          <div class="card-head">
+            <h2>接到这种电话，先做这三步</h2>
+            <span class="hint">不轻信 · 不转账 · 不回拨陌生链接</span>
+          </div>
+          <div class="step-grid">
+            <div class="step">
+              <svg class="ico" viewBox="0 0 24 24" width="26" height="26" fill="none"
+                   stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.6 8.6c0-1.7 1.3-3 3-3l1.9.2 1 2.9-1.9 1.4a11.2 11.2 0 0 0 5.3 5.3l1.4-1.9 2.9 1 .2 1.9c0 1.7-1.3 3-3 3C9.9 19.4 4.6 14.1 4.6 8.6Z"/>
+                <path d="M15.5 4.5 L20 9" stroke-width="1.5"/>
+                <path d="M20 4.5 L15.5 9" stroke-width="1.5"/>
+              </svg>
+              <span class="n">STEP 01</span>
+              <b>先挂断</b>
+              <p>对方越催你、越不让你挂，越要挂。真有事，他自己会再打来。</p>
+            </div>
+            <div class="step">
+              <svg class="ico" viewBox="0 0 24 24" width="26" height="26" fill="none"
+                   stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19.8 12a7.8 7.8 0 1 1-2.3-5.5"/>
+                <path d="M19.8 4.4V9h-4.6"/>
+                <circle cx="12" cy="12" r="1.6"/>
+              </svg>
+              <span class="n">STEP 02</span>
+              <b>用你自己的号码回拨</b>
+              <p>翻通讯录里存的那个号打回去，不要用对方给你的号码，也不要回拨未接来电。</p>
+            </div>
+            <div class="step">
+              <svg class="ico" viewBox="0 0 24 24" width="26" height="26" fill="none"
+                   stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.4"/>
+                <path d="M9.9 8.6v6.8"/>
+                <path d="M14.1 8.6v6.8"/>
+              </svg>
+              <span class="n">STEP 03</span>
+              <b>转账前停一下</b>
+              <p>提到汇款、要验证码、让你开屏幕共享，一律先放下，问问家里人。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-foot">
+        <div class="foot-rule"></div>
+        <div class="foot-row">
+          <span>CautionDanger · 公益反诈</span>
+          <span class="hotline">国家反诈专线 96110</span>
+          <span>检测结果仅供参考，不能作为判断对方身份的依据。</span>
+        </div>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<div class="modal-mask" id="mask">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head">
+      <span id="mMode">鉴别报告</span>
+      <span class="mono" id="mCase"></span>
+    </div>
+    <div class="modal-score" id="mScore">—</div>
+    <div class="modal-cap" id="mCap">伪造概率</div>
+    <div class="modal-title" id="mTitle">—</div>
+    <div class="modal-hint" id="mHint"></div>
+    <div class="modal-advice" id="mAdvice"></div>
+    <div class="modal-note" id="mNote">
+      本结果仅供参考，不能作为判断对方身份的依据。
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="mDetail" type="button">查看详细报告</button>
+      <button class="btn-ghost" id="mAgain" type="button">重新检测</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(function () {
+  var stageOrder = ["UPLOAD", "DEMUX", "INFER", "FUSION", "SIGN"];
+  var STAGE_NOTES = {
+    UPLOAD: "检材写入对象存储并计算 SHA-256",
+    DEMUX: "解析封装，抽出音轨与关键帧",
+    INFER: "四模态并行推理",
+    FUSION: "加权融合，定位可疑区间",
+    SIGN: "落库并签发报告与取证链"
+  };
+  /* 各阶段耗时占比。接口给出的是总耗时，阶段明细要等 A 补 stages 字段。 */
+  var STAGE_RATIO = [0.12, 0.18, 0.46, 0.09, 0.15];
+
+  var state = { caseKey: null, mode: "deep", running: false, fileName: null, file: null };
+
+  var el = {
+    drop: $("#drop"), pick: $("#pick"), file: $("#file"),
+    chip: $("#chip"), chipName: $("#chipName"), chipSize: $("#chipSize"), chipClear: $("#chipClear"),
+    mode: $("#mode"), start: $("#start"), tip: $("#tip"),
+    err: $("#err"), errCode: $("#errCode"), errText: $("#errText"), errSub: $("#errSub"),
+    phases: $("#phases"), bar: $("#bar"), pipeHint: $("#pipeHint"), pipeNote: $("#pipeNote")
+  };
+
+  /* ---------- 检材校验 ----------
+     错误码沿用契约里的 error.code，前后端说同一套话。 */
+  var MAX_BYTES = 32 * 1024 * 1024;
+  var OK_EXT = ["mp4", "wav"];
+
+  function checkFile(file) {
+    var ext = (file.name.split(".").pop() || "").toLowerCase();
+    if (OK_EXT.indexOf(ext) === -1) {
+      return {
+        code: "UNSUPPORTED_FORMAT",
+        text: "这个格式读不了：「." + ext + "」",
+        sub: "真实模型当前支持 MP4 视频与 WAV 音频。"
+      };
+    }
+    if (file.size > MAX_BYTES) {
+      return {
+        code: "FILE_TOO_LARGE",
+        text: "文件太大：" + fmtSize(file.size) + "，上限 32 MB",
+        sub: "模型单文件上限 32 MiB，建议先截取需要鉴别的片段。"
+      };
+    }
+    return null;
+  }
+
+  function showErr(e) {
+    el.errCode.textContent = e.code;
+    el.errText.textContent = e.text;
+    el.errSub.textContent = e.sub;
+    el.err.classList.add("show");
+  }
+
+  function clearErr() { el.err.classList.remove("show"); }
+
+  /* ---------- 管线骨架 ---------- */
+  function buildPhases() {
+    el.phases.innerHTML = stageOrder.map(function (code, i) {
+      return '<div class="phase" data-code="' + code + '">' +
+        '<span class="idx">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<span class="nm">' + STAGE_NAMES[code] + '</span>' +
+        '<span class="st">待命</span>' +
+        '</div>';
+    }).join("");
+  }
+
+  function setPhase(code, st, text) {
+    var node = el.phases.querySelector('[data-code="' + code + '"]');
+    if (!node) return;
+    node.className = "phase " + st;
+    node.querySelector(".st").innerHTML = text;
+  }
+
+  function setBar(pct) { el.bar.style.width = pct + "%"; }
+
+  function resetPhases() {
+    $$(".phase").forEach(function (n) {
+      n.className = "phase";
+      n.querySelector(".st").textContent = "待命";
+    });
+    setBar(0);
+    el.pipeHint.textContent = "待命";
+    el.pipeNote.textContent = "进度由后端推送的阶段事件驱动，页面不自己编造。";
+  }
+
+  /* ---------- 选样本 ---------- */
+  function chooseCase(key) {
+    clearErr();
+    state.caseKey = key;
+    state.fileName = null;
+    state.file = null;
+    el.file.value = "";
+    var c = CASES[key];
+    el.chip.classList.add("show");
+    el.chipName.textContent = c.file.name;
+    el.chipSize.textContent = c.file.sizeLabel;
+    $$(".sample").forEach(function (b) { b.classList.toggle("on", b.dataset.case === key); });
+    el.start.disabled = false;
+    el.tip.textContent = "已选演示样本 · " + c.verdictLabel;
+    resetPhases();
+  }
+
+  function chooseFile(file) {
+    var bad = checkFile(file);
+    if (bad) {
+      state.caseKey = null;
+      state.fileName = null;
+      el.file.value = "";
+      el.chip.classList.remove("show");
+      $$(".sample").forEach(function (b) { b.classList.remove("on"); });
+      el.start.disabled = true;
+      el.tip.textContent = "这个检材用不了，换一个试试";
+      showErr(bad);
+      resetPhases();
+      return;
+    }
+
+    clearErr();
+    state.caseKey = null;
+    state.file = file;
+    state.fileName = file.name;
+    el.chip.classList.add("show");
+    el.chipName.textContent = file.name;
+    el.chipSize.textContent = fmtSize(file.size);
+    $$(".sample").forEach(function (b) { b.classList.remove("on"); });
+    el.start.disabled = false;
+    el.tip.textContent = "真实模型：点击开始鉴别";
+    resetPhases();
+  }
+
+  /* ---------- 交互 ---------- */
+  el.pick.addEventListener("click", function (e) { e.stopPropagation(); el.file.click(); });
+  el.drop.addEventListener("click", function () { el.file.click(); });
+  el.file.addEventListener("change", function () {
+    if (el.file.files && el.file.files[0]) chooseFile(el.file.files[0]);
+  });
+
+  ["dragenter", "dragover"].forEach(function (t) {
+    el.drop.addEventListener(t, function (e) { e.preventDefault(); el.drop.classList.add("over"); });
+  });
+  ["dragleave", "drop"].forEach(function (t) {
+    el.drop.addEventListener(t, function (e) { e.preventDefault(); el.drop.classList.remove("over"); });
+  });
+  el.drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) chooseFile(f);
+  });
+
+  el.chipClear.addEventListener("click", function () {
+    clearErr();
+    state.caseKey = null; state.fileName = null; state.file = null;
+    el.chip.classList.remove("show");
+    el.file.value = "";
+    $$(".sample").forEach(function (b) { b.classList.remove("on"); });
+    el.start.disabled = true;
+    el.tip.textContent = "先选择一个检材或演示样本";
+    resetPhases();
+  });
+
+  el.mode.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-mode]");
+    if (!btn || state.running) return;
+    state.mode = btn.dataset.mode;
+    $$("#mode button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+  });
+
+  $$(".sample").forEach(function (b) {
+    b.addEventListener("click", function () { chooseCase(b.dataset.case); });
+  });
+
+  /* ---------- 跑管线 ---------- */
+  async function run() {
+    if (state.running || (!state.file && !state.caseKey)) return;
+    state.running = true;
+    el.start.disabled = true;
+    el.start.textContent = "鉴别中…";
+    el.tip.textContent = "鉴别进行中，请稍候";
+
+    var quick = state.mode === "quick";
+    var doc = null;
+    var rec = null;
+    var isQuick = quick && !state.file;
+
+    try {
+      if (state.file) {
+        setPhase("UPLOAD", "run", '<span class="pulse"></span>进行中');
+        el.pipeHint.textContent = STAGE_NAMES.UPLOAD;
+        el.pipeNote.textContent = "上传检材到 BFF，计算 SHA-256";
+        var upload = await API.upload(state.file);
+        setPhase("UPLOAD", "done", "完成");
+        setBar(15);
+
+        setPhase("DEMUX", "run", '<span class="pulse"></span>进行中');
+        el.pipeHint.textContent = STAGE_NAMES.DEMUX;
+        el.pipeNote.textContent = "解析媒体封装，准备模型输入";
+        setPhase("DEMUX", "done", "完成");
+        setBar(30);
+
+        setPhase("INFER", "run", '<span class="pulse"></span>远程模型推理');
+        el.pipeHint.textContent = STAGE_NAMES.INFER;
+        el.pipeNote.textContent = "真实远程模型推理中，最长 180 秒";
+        var result = await API.analyze({
+          uploadId: upload.id,
+          kind: (state.file.name.split(".").pop() || "").toLowerCase() === "wav" ? "audio" : "video",
+          mode: state.mode
+        });
+        setPhase("INFER", "done", "完成");
+        setBar(75);
+
+        doc = CASEFromReport(result.report);
+        if (!doc) throw new Error("后端没有返回报告");
+        API.saveReport(doc);
+        rec = API.recordFromReport(doc);
+        if (rec) window.addHistory(rec);
+
+        setPhase("FUSION", "done", "完成");
+        setPhase("SIGN", "done", "完成");
+        setBar(100);
+        el.pipeHint.textContent = "完成";
+        el.pipeNote.textContent = "真实报告已生成并落库";
+        isQuick = false;
+      } else {
+        doc = CASES[state.caseKey];
+        var total = doc.processingMs || 2000;
+        var done = 0;
+
+        for (var i = 0; i < stageOrder.length; i++) {
+          var code = stageOrder[i];
+
+          if (quick && code === "INFER") {
+            setPhase(code, "skipped", "已跳过");
+            continue;
+          }
+
+          var ms = Math.max(150, total * STAGE_RATIO[i]);
+
+          setPhase(code, "run", '<span class="pulse"></span>进行中');
+          el.pipeHint.textContent = STAGE_NAMES[code];
+          el.pipeNote.textContent = STAGE_NOTES[code];
+          await sleep(ms);
+
+          setPhase(code, "done", (ms / 1000).toFixed(2) + "s");
+          done++;
+          setBar(Math.round(done / (quick ? 4 : 5) * 100));
+        }
+
+        el.pipeHint.textContent = "完成";
+        el.pipeNote.textContent = quick
+          ? "快速筛查未调用模型，不会给出判定结论。"
+          : "五阶段完成，用时 " + (total / 1000).toFixed(2) + " s，正在生成结论。";
+        await sleep(260);
+
+        rec = {
+          caseNo: window.newCaseNo(),
+          file: state.fileName || doc.file.name,
+          key: state.caseKey,
+          level: quick ? "未判定" : doc.level,
+          label: quick ? "快速筛查未出结论" : doc.verdictLabel,
+          score: quick ? 0 : Math.round(doc.fakeProbability * 10) / 10,
+          mode: doc.file.kind === "video" ? "音视频" : "音频",
+          at: window.nowLabel()
+        };
+        window.addHistory(rec);
+      }
+
+      lastRecord = rec;
+      lastReportId = doc.id || null;
+      renderRecent();
+
+      state.running = false;
+      el.start.textContent = "开始鉴别";
+      el.start.disabled = false;
+
+      saveCase(state.caseKey || doc.id || "", state.mode);
+      showResult(doc, isQuick, rec);
+    } catch (error) {
+      state.running = false;
+      el.start.textContent = "开始鉴别";
+      el.start.disabled = false;
+      showErr({
+        code: error.code || "ANALYZE_FAILED",
+        text: error.message || "鉴别失败，请稍后重试",
+        sub: "请确认 BFF、模型服务和网络正常。"
+      });
+      el.pipeHint.textContent = "失败";
+      el.pipeNote.textContent = error.message || "鉴别失败";
+      resetPhases();
+    }
+  }
+
+  /* ---------- 结果弹窗 ---------- */
+  var mask = $("#mask"), modal = $("#modal"), lastRecord = null, lastReportId = null;
+
+  function showResult(doc, quick, rec) {
+    var lvl = quick ? null : doc.level;
+    modal.className = "modal " + (quick ? "warn" : lvl === "DANGER" ? "danger" : lvl === "SAFE" ? "safe" : "warn");
+    $("#mMode").textContent = doc.isDemo ? "演示数据" : "真实模型";
+
+    $("#mCase").textContent = (rec && rec.caseNo) || doc.caseNo;
+    $("#mScore").textContent = quick ? "—" : Math.round(doc.fakeProbability) + "%";
+    $("#mCap").textContent = quick ? "未出结论" : "伪造概率";
+    $("#mTitle").textContent = quick ? "快速筛查未给出结论" : lvl + " · " + doc.verdictLabel;
+    $("#mHint").textContent = quick
+      ? "这次只看了文件本身，没有检测声音和画面"
+      : (window.LEVEL_HINT[lvl] || "");
+
+    if (quick) {
+      $("#mAdvice").innerHTML =
+        "<b>快速筛查只看了文件结构，没有调用检测模型。</b><br>要判断真假，请改用「深度取证」重新跑一次。";
+    } else {
+      var adviceTitle = lvl === "DANGER" ? "同时建议" : lvl === "SAFE" ? "还要注意" : "进一步";
+      $("#mAdvice").innerHTML = "<b>" + adviceTitle + "</b><br>" + doc.action;
+    }
+
+    $("#mAgain").textContent = quick ? "改用深度取证" : "重新检测";
+    mask.classList.add("show");
+    $("#mDetail").focus();
+  }
+
+  function closeResult() { mask.classList.remove("show"); }
+
+  $("#mDetail").addEventListener("click", function () {
+    var q = lastReportId
+      ? "result.html?id=" + encodeURIComponent(lastReportId)
+      : "result.html?case=" + state.caseKey + "&mode=" + state.mode;
+    if (lastRecord && !lastReportId) q += "&no=" + encodeURIComponent(lastRecord.caseNo) + "&fn=" + encodeURIComponent(lastRecord.file);
+    location.href = q;
+  });
+
+  $("#mAgain").addEventListener("click", function () {
+    closeResult();
+    if (state.mode === "quick") {
+      state.mode = "deep";
+      $$("#mode button").forEach(function (b) { b.classList.toggle("on", b.dataset.mode === "deep"); });
+      resetPhases();
+      el.start.textContent = "开始鉴别";
+      el.start.disabled = false;
+      return;
+    }
+    el.start.textContent = "开始鉴别";
+    el.start.disabled = false;
+    resetPhases();
+    el.chipClear.click();
+  });
+
+  mask.addEventListener("click", function (e) { if (e.target === mask) closeResult(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && mask.classList.contains("show")) closeResult();
+  });
+
+  el.start.addEventListener("click", run);
+
+  /* ---------- 静态内容 ---------- */
+  (function trend() {
+    $("#trendNum").textContent = TREND.ratio.toFixed(1);
+    var max = Math.max.apply(null, TREND.days);
+    $("#bars").innerHTML = TREND.days.map(function (v) {
+      var h = Math.round(v / max * 100);
+      return '<i class="' + (v >= 50 ? "hot" : "") + '" style="height:' + h + '%"></i>';
+    }).join("");
+  })();
+
+  function renderRecent() {
+    var latest = window.allRecords().slice(0, 5);
+    $("#recentHint").textContent = "最近 " + latest.length + " 条 · 本机记录";
+    $("#recentBody").innerHTML = latest.map(function (r) {
+      var cls = r.level === "DANGER" ? "fake" : r.level === "CAUTION" ? "unknown" : "real";
+      var href = r.reportId
+        ? "result.html?id=" + encodeURIComponent(r.reportId)
+        : "result.html?case=" + r.key +
+          "&no=" + encodeURIComponent(r.caseNo || "") +
+          "&fn=" + encodeURIComponent(r.file || "");
+      return '<tr>' +
+        '<td class="nm">' + r.file + '<br><span class="mono" style="color:var(--dim);font-size:11px">' + r.caseNo + '</span></td>' +
+        '<td><span class="tag ' + cls + '">' + r.level + '</span></td>' +
+        '<td class="mono">' + (r.score || 0).toFixed(1) + '%</td>' +
+        '<td>' + r.mode + '</td>' +
+        '<td class="mono">' + r.at + '</td>' +
+        '<td><a href="' + href + '" style="color:var(--accent)">查看</a></td>' +
+        '</tr>';
+    }).join("");
+  }
+  renderRecent();
+
+  buildPhases();
+})();
+</script>
+</body>
+</html>

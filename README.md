@@ -2,11 +2,22 @@
 
 音视频深度伪造检测项目，用于第十一届华为 ICT 大赛中国创新赛赛题一：基于华为云产品打造 AI 创新应用。
 
+## 代码结构
+
+```text
+app/       实际运行的 Node BFF + C 前端（产品代码，已接模型/RDS/Redis/OBS）
+src/       Python 模型接口脚手架（baseline，不是线上 BFF）
+validation/ 2026-12-13 验证报告、截图、报告 JSON 和代码快照
+tests/     Python 脚手架测试
+```
+
+Node 产品启动、接口和测试见 [`app/README.md`](app/README.md)。
+
 ## 项目现状
 
-已确定参赛赛题及音视频深度伪造检测方向。已搭建可运行的后端工程骨架；目标用户、应用场景、创新点、正式功能范围及模型方案仍待团队确认。当前没有真实检测能力。
+Python `src/` 仍是接口脚手架，`/readyz` 和检测入口返回 503；真正运行的音视频检测在 `app/`，由 Node BFF 调远程模型，使用 RDS/Redis/OBS 和 C 前端。CI 同时覆盖 Python 脚手架和 `app/` Node 测试。
 
-## 本地启动
+## Python 脚手架启动
 
 需要 Python 3.11 或更高版本。在项目根目录执行：
 
