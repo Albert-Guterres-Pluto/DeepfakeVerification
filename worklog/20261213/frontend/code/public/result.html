@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/brand/logo-cd-1.svg">
+<title>分析报告 · 取证台</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("dfv.theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+    if (localStorage.getItem("dfv.senior") === "1") {
+      document.documentElement.setAttribute("data-senior", "1");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <img class="brand-mark mark-day" src="assets/brand/logo-cd-1.svg" alt="CautionDanger">
+          <img class="brand-mark mark-night" src="assets/brand/logo-cd-3.svg" alt="">
+      <div>
+        <div class="brand-name">取证台</div>
+        <div class="brand-sub">DEEPFAKE FORENSICS</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">工作台</div>
+      <a class="active" href="index.html"><span class="dot"></span>检测中心</a>
+      <a href="history.html"><span class="dot"></span>检测记录</a>
+      <a href="model.html"><span class="dot"></span>模型能力</a>
+      <a href="cloud.html"><span class="dot"></span>云上架构</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="crumb">检测中心<span>/</span><b>分析报告</b></div>
+      <div class="top-right">
+        <span class="pill demo" id="modePill">演示数据</span>
+        <span class="mono" id="caseNo"></span>
+        <a href="index.html" style="color:var(--accent)">返回</a>
+      </div>
+      <span class="top-note" id="topNote">公益项目 · 免费使用 · 检测结果为模拟数据</span>
+      <div class="display-set top-tools">
+        <button class="disp-btn" id="themeBtn" type="button" aria-pressed="false">
+          <span class="ico">☾</span><span class="txt">黑夜模式</span>
+        </button>
+        <button class="disp-btn" id="seniorBtn" type="button" aria-pressed="false">
+          <span class="ico">大</span><span class="txt">老年模式</span>
+        </button>
+      </div>
+    </header>
+
+          <div class="main">
+
+      <div class="safety-bar" id="safetyBar">
+        <svg class="safety-ico" viewBox="0 0 24 24" width="17" height="17" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.6 L21.4 20.2 H2.6 Z"/>
+          <path d="M12 9.6 V14.2"/>
+          <circle cx="12" cy="17.4" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+
+        <span class="safety-text">接到陌生来电要求转账？先挂断，再用你自己保存的号码回拨核实。</span>
+        <button class="safety-close" type="button" aria-label="关闭提示">×</button>
+      </div>
+
+      <div class="verdict" id="verdict">
+        <div class="gauge">
+          <div class="v" id="score">—</div>
+          <div class="cap">伪造概率</div>
+        </div>
+        <div class="verdict-body">
+          <div class="label" id="label">—</div>
+          <div class="level-hint" id="levelHint"></div>
+          <div class="msg" id="summary"></div>
+          <div class="disclaimer" id="meta-line"></div>
+          <div class="action-box" id="action"></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stack">
+
+          <section class="card">
+            <div class="card-head">
+              <h2>证据时序</h2>
+              <span class="hint" id="chartHint"></span>
+            </div>
+            <div class="chart-wrap" id="chartWrap"></div>
+            <div id="segList" style="margin-top:6px"></div>
+            <div class="note" id="chartNote"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 id="modalityTitle">模态判断</h2>
+              <span class="hint">分数 × 权重 → 综合结论</span>
+            </div>
+            <div id="modalities"></div>
+            <div class="note" id="fusedNote">加权后综合分 <b>—</b>。</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>关键帧与频谱</h2>
+              <span class="hint" id="frameHint"></span>
+            </div>
+            <div class="frames" id="frames"></div>
+            <div class="spectro" id="spectro" style="margin-top:10px"></div>
+          </section>
+
+        </div>
+
+        <div class="stack">
+
+          <section class="card">
+            <div class="card-head">
+              <h2>判定依据</h2>
+              <span class="hint" id="reasonCount"></span>
+            </div>
+            <div id="reasons"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>检材与封装</h2>
+              <span class="hint">只读取容器信息，不改动原文件</span>
+            </div>
+            <table class="kv" id="fileKv"></table>
+            <table class="kv" id="checks" style="margin-top:10px"></table>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>取证链</h2>
+              <span class="hint">可复盘</span>
+            </div>
+            <table class="kv" id="chain"></table>
+            <div class="note">签名与对象路径由后端签发，页面只做展示。</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>下一步</h2></div>
+            <div class="actions">
+              <button class="btn-primary" id="export">导出报告</button>
+              <button class="btn-ghost" id="feedback">提交反馈</button>
+            </div>
+            <div class="note" id="nextNote"></div>
+          </section>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(async function () {
+  var q = new URLSearchParams(location.search);
+  var picked = q.get("case")
+    ? { caseKey: q.get("case"), mode: q.get("mode") || "deep" }
+    : loadCase();
+
+  var reportId = q.get("id") || (!q.get("case") ? (window.API ? API.lastReportId() : "") : "");
+  var doc = null;
+  if (reportId && window.API) {
+    try {
+      var remote = await API.report(reportId);
+      doc = CASEFromReport(remote);
+      picked.mode = remote.mode || "deep";
+      window.__REPORT_ID__ = reportId;
+    } catch (e) {
+      doc = API.savedReport(reportId);
+      if (doc) {
+        doc = CASEFromReport(doc);
+        window.__REPORT_ID__ = reportId;
+      }
+    }
+  }
+  if (!doc) doc = CASES[picked.caseKey];
+  if (!doc) {
+    $(".main").innerHTML =
+      '<section class="card" style="max-width:680px;margin:40px auto 0">' +
+        '<div class="err show">' +
+          '<div class="code">CASE_NOT_FOUND</div>' +
+          '<div class="txt">找不到这份鉴别记录</div>' +
+          '<div class="sub">编号 ' + picked.caseKey + ' 可能已过期或不存在。回到检测中心重新提交即可。</div>' +
+        '</div>' +
+        '<div class="actions"><a href="index.html" style="text-decoration:none">' +
+          '<span class="btn-primary" style="display:inline-block">重新提交检材</span></a></div>' +
+      '</section>';
+    return;
+  }
+
+  var tone = doc.tone === "danger" ? "fake" : doc.tone === "safe" ? "real" : "unknown";
+  var toneClass = doc.tone === "danger" ? "danger" : doc.tone === "safe" ? "safe" : "warn";
+  window.__REPORT_ID__ = reportId || doc.id || "";
+  $("#modePill").textContent = doc.isDemo ? "演示数据" : "真实模型";
+  $("#topNote").textContent = doc.isDemo
+    ? "公益项目 · 免费使用 · 检测结果为模拟数据"
+    : "真实模型结果 · 阈值待校准 · 仅作辅助筛查";
+
+  /* 拷贝一份再改，别污染共享的样例数据 */
+  doc = JSON.parse(JSON.stringify(doc));
+  if (q.get("no")) doc.caseNo = q.get("no");
+  if (q.get("fn")) doc.file.name = q.get("fn");
+
+  /* 快速筛查不调用模型，不能拿深度取证的结果冒充它 */
+  if (picked.mode === "quick") {
+    doc.verdict = "unknown";
+    doc.verdictShort = "未判定";
+    doc.level = "未判定";
+    doc.verdictLabel = "快速筛查未给出结论";
+    doc.tone = "warn";
+    doc.risk = "未评估";
+    doc.score = doc.confidence = 0;
+    doc.fakeProbability = doc.confidencePercent = 0;
+    doc.summary = "快速筛查只检查了封装、编码与音轨结构，没有调用多模态模型，因此无法给出伪造概率。";
+    doc.segments = [];
+    doc.reasons = [];
+    doc.timeline = [];
+    doc.modalities = [];
+    doc.action = "如需结论，请改用深度取证重跑一次；快速筛查只用于先看文件本身有没有问题。";
+    tone = "unknown";
+    toneClass = "warn";
+  }
+
+  /* ---------- 结论头 ---------- */
+  $("#verdict").classList.add(tone);
+  $("#caseNo").textContent = doc.caseNo;
+  $("#label").innerHTML =
+    '<span style="display:block;font-size:11px;letter-spacing:.2em;color:var(--dim);margin-bottom:5px">' +
+    (doc.level || "") + '</span>' + doc.verdictLabel;
+  $("#levelHint").textContent = (window.LEVEL_HINT || {})[doc.level] || "";
+  $("#summary").textContent = doc.summary;
+
+  var dur = doc.file.duration || (doc.timeline.length ? doc.timeline[doc.timeline.length - 1].t : 0);
+  $("#meta-line").innerHTML =
+    '<span class="risk-badge ' + toneClass + '">' + doc.risk + '</span>' +
+    '&nbsp;&nbsp;' + (doc.file.kind === "video" ? "音视频" : "音频") +
+    ' · ' + (doc.file.durationLabel || (dur.toFixed(0) + "s")) +
+    ' · 处理耗时 ' + (doc.processingMs / 1000).toFixed(2) + ' s' +
+    ' · 判定标签：' + doc.verdictShort;
+
+  $("#score").textContent = doc.verdict === "unknown"
+    ? "—"
+    : Math.round(doc.fakeProbability) + "%";
+  $("#score").parentNode.querySelector(".cap").textContent =
+    doc.verdict === "unknown" ? "未出结论" : (doc.scoreLabel || "伪造概率");
+
+  $("#action").innerHTML = "<b>建议</b>" + doc.action;
+
+  /* ---------- 证据时序曲线 ---------- */
+  (function chart() {
+    var W = 820, H = 176, P = { l: 34, r: 10, t: 12, b: 26 };
+    var iw = W - P.l - P.r, ih = H - P.t - P.b;
+    var pts = doc.timeline || [];
+    if (!pts.length || !dur) {
+      $("#chartWrap").innerHTML = '<div class="note" style="margin:0">本次没有时序数据。</div>';
+      $("#chartNote").style.display = "none";
+      $("#segList").style.display = "none";
+      return;
+    }
+
+    function x(t) { return P.l + (t / dur) * iw; }
+    function y(v) { return P.t + (1 - v) * ih; }
+
+    var line = pts.map(function (p, i) { return (i ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p.value).toFixed(1); }).join(" ");
+    var area = line + " L" + x(pts[pts.length - 1].t).toFixed(1) + " " + y(0) + " L" + x(pts[0].t).toFixed(1) + " " + y(0) + " Z";
+
+    var segs = (doc.segments || []).map(function (s) {
+      var w = Math.max(2, x(s.end) - x(s.start));
+      return '<rect class="seg" x="' + x(s.start).toFixed(1) + '" y="' + P.t + '" width="' + w.toFixed(1) + '" height="' + ih + '" />';
+    }).join("");
+
+    var ticks = "";
+    for (var i = 0; i <= 4; i++) {
+      var t = dur * i / 4;
+      var px = x(t);
+      ticks += '<line class="grid" x1="' + px.toFixed(1) + '" y1="' + P.t + '" x2="' + px.toFixed(1) + '" y2="' + (P.t + ih) + '" />';
+      ticks += '<text class="ax" x="' + px.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + fmtTime(t) + "</text>";
+    }
+
+    var thrY = y(0.5);
+    var svg =
+      '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg">' +
+      ticks +
+      segs +
+      '<path class="area" d="' + area + '" />' +
+      '<path class="line" d="' + line + '" />' +
+      '<line class="thr" x1="' + P.l + '" y1="' + thrY.toFixed(1) + '" x2="' + (P.l + iw) + '" y2="' + thrY.toFixed(1) + '" />' +
+      '<text class="thrlabel" x="' + (P.l + 4) + '" y="' + (thrY - 5).toFixed(1) + '">阈值 0.50</text>' +
+      "</svg>";
+
+    $("#chartWrap").innerHTML = svg;
+    $("#chartHint").textContent = "纵轴：伪造置信度 · 横轴：时间";
+
+    if (!(doc.segments || []).length) {
+      var minPoint = pts.reduce(function (a, p) { return p.value < a.value ? p : a; }, pts[0]);
+      $("#chartNote").textContent = "共 " + pts.length + " 个窗口，最低置信度 " +
+        (minPoint.value * 100).toFixed(0) + "%（" + fmtTime(minPoint.t) + "），未达到可疑阈值。";
+    } else {
+      $("#chartNote").textContent = "检测到 " + doc.segments.length + " 个可疑窗口；红色阴影为低分/异常区间，" +
+        "其余窗口未达到可疑阈值。";
+    }
+  })();
+
+  function fmtTime(sec) {
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    if (m === 0) return s + "s";
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
+  /* ---------- 可疑片段 ---------- */
+  (function segments() {
+    var list = doc.segments || [];
+    if (!list.length) {
+      $("#segList").innerHTML = "";
+      return;
+    }
+    $("#segList").innerHTML = list.map(function (s) {
+      return '<span class="tag fake" style="margin-right:8px">' +
+        s.id + " · " + fmtTime(s.start) + "–" + fmtTime(s.end) +
+        " · " + s.label + " · " + (s.score * 100).toFixed(0) + "%</span>";
+    }).join("");
+  })();
+
+  /* ---------- 四模态 ---------- */
+  (function modalities() {
+    var list = doc.modalities || [];
+    if (!list.length) {
+      $("#modalities").innerHTML = '<div class="note" style="margin:0">本次没有模态分数（快速筛查不调用模型）。</div>';
+      $("#fusedNote").textContent = "没有模态分数，不做加权。";
+      return;
+    }
+    $("#modalityTitle").textContent =
+      list.length === 1 ? "单模态判断" :
+      list.length === 2 ? "音视频双模态判断" :
+      list.length === 3 ? "三维认证判断" :
+      list.length === 4 ? "四维认证判断" : "多模态判断";
+    var html = list.map(function (m) {
+      var disabled = !m.weight;
+      var shown = m.displayValue !== undefined ? m.displayValue : m.value;
+      var unit = m.displayUnit || "置信度";
+      return '<div class="mod-row">' +
+        '<div><div class="nm">' + m.label + '<small>' + m.en + '</small></div>' +
+          '<div class="note-txt">权重 ' + (m.weight * 100).toFixed(0) + '%</div></div>' +
+        '<div><div class="mod-track"><i class="' + (disabled ? "muted" : m.status) + '" style="width:' + Math.max(1, m.value) + '%"></i></div>' +
+          '<div class="note-txt">' + m.note + '</div></div>' +
+        '<div class="val">' + (disabled ? "—" : shown) + '<small>' + (disabled ? "未参与" : unit) + '</small></div>' +
+        '</div>';
+    }).join("");
+    $("#modalities").innerHTML = html;
+
+    var fused = list.reduce(function (a, m) { return a + (m.score || 0) * (m.weight || 0); }, 0);
+    $("#fusedNote").innerHTML =
+      "模态加权和 <b>" + (fused * 100).toFixed(1) + "%</b>，融合结果为 <b>" +
+      doc.fakeProbability.toFixed(1) + "%</b>。单个模态高不代表一定伪造，权重低的模态只作旁证。";
+  })();
+
+  /* ---------- 关键帧 / 频谱 ---------- */
+  (function frames() {
+    var fs = (doc.evidence && doc.evidence.frames) || [];
+    if (!fs.length) {
+      $("#frameHint").textContent = doc.file.kind === "video" ? "未生成关键帧" : "音频检材 · 无关键帧";
+      $("#frames").innerHTML = '<div class="note" style="margin:0;grid-column:1/-1">' +
+        (doc.file.kind === "video"
+          ? "视频报告未生成关键帧：可能是旧报告，或服务器 ffmpeg 抽帧失败。"
+          : "音频检材不产生关键帧；下方为真实频谱图。") + '</div>';
+    } else {
+      $("#frameHint").textContent = fs.length + " 帧 · 来自真实检材";
+      $("#frames").innerHTML = fs.map(function (f) {
+        var b = f.box;
+        var box = b
+          ? '<div class="box" style="left:' + (b.x * 100).toFixed(1) + '%;top:' + (b.y * 100).toFixed(1) +
+            '%;width:' + (b.w * 100).toFixed(1) + '%;height:' + (b.h * 100).toFixed(1) + '%"></div>'
+          : "";
+        var img = f.image
+          ? ' style="background-image:url(\'' + f.image + '\');background-size:cover;background-position:center"'
+          : "";
+        var heat = typeof f.heat === "number" ? '<span class="heat">' + f.heat.toFixed(2) + '</span>' : "";
+        return '<div class="frame2"' + img + '>' + box + heat +
+          '<span class="lbl">' + f.label + ' · ' + f.time + 's</span>' +
+          '</div>';
+      }).join("");
+    }
+
+    var sp = (doc.evidence && doc.evidence.spectrogram) || {};
+    var hasHot = sp.hotEnd > sp.hotStart && sp.hotStart >= 0;
+    var hot = hasHot
+      ? '<div class="hot" style="left:' + (sp.hotStart * 100).toFixed(1) + '%;width:' +
+        ((sp.hotEnd - sp.hotStart) * 100).toFixed(1) + '%"></div>'
+      : "";
+    if (sp.image) {
+      $("#spectro").innerHTML = '<img src="' + sp.image + '" alt="检材频谱图" ' +
+        'style="width:100%;display:block;border-radius:6px;border:1px solid var(--line-soft)">' +
+        '<span class="cap" style="display:block;margin-top:6px">' + (sp.note || "真实频谱图") + '</span>';
+    } else if (doc.file.kind === "video") {
+      $("#spectro").innerHTML = '<div class="note" style="margin:0">视频检材不生成音频频谱；上方关键帧来自真实检材抽帧。</div>';
+    } else {
+      $("#spectro").innerHTML = hot + '<span class="cap">' + (sp.note || "无频谱数据") + '</span>';
+    }
+  })();
+
+  /* ---------- 判定理由 ---------- */
+  (function reasons() {
+    var list = doc.reasons || [];
+    $("#reasonCount").textContent = list.length ? list.length + " 条" : "无";
+    if (!list.length) {
+      $("#reasons").innerHTML = '<div class="note" style="margin:0">没有触发任何判定规则，因此不下“伪造”结论。</div>';
+      return;
+    }
+    $("#reasons").innerHTML = list.map(function (r) {
+      return '<div class="reason">' +
+        '<div class="hd"><span class="t">' + r.title + '</span>' +
+          '<span class="badge ' + r.severity + '">' + sevText(r.severity) + '</span></div>' +
+        '<div class="d">' + r.detail + '</div>' +
+        '<div class="meta"><span>' + r.modality + '</span><span>' + r.metric + " " + r.value + '</span></div>' +
+        '</div>';
+    }).join("");
+  })();
+
+  function sevText(s) {
+    return s === "high" ? "强证据" : s === "medium" ? "中等" : "弱证据";
+  }
+
+  /* ---------- 检材信息 ---------- */
+  (function fileInfo() {
+    var f = doc.file;
+    var rows = [
+      ["文件名", f.name],
+      ["体积 / 时长", f.sizeLabel + " · " + f.durationLabel],
+      ["类型", f.type + (f.resolution && f.resolution !== "—" ? " · " + f.resolution : "")]
+    ];
+    $("#fileKv").innerHTML = rows.map(function (r) {
+      return '<tr><td class="k">' + r[0] + '</td><td class="v">' + r[1] + "</td></tr>";
+    }).join("");
+
+    $("#checks").innerHTML = (doc.checks || []).map(function (c) {
+      return '<tr><td class="k">' + c.key + '</td><td class="v' + (c.mono ? " mono" : "") + '">' +
+        c.value + '<span class="st ' + c.status + '">' +
+        (c.status === "pass" ? "✓ 通过" : c.status === "warn" ? "! 注意" : "× 异常") + "</span></td></tr>";
+    }).join("");
+  })();
+
+  /* ---------- 取证链 ---------- */
+  (function chain() {
+    var c = doc.chain || {};
+    var rows = [
+      ["案件编号", c.caseNo || doc.caseNo],
+      ["区域", c.region],
+      ["对象存储", c.object],
+      ["数据库", c.database],
+      ["缓存键", c.cache],
+      ["推理端点", c.inference],
+      ["报告签名", c.signature],
+      ["留存策略", c.retention],
+      ["处理耗时", doc.processingMs + " ms"],
+      ["模型版本", (doc.models ? Object.keys(doc.models).map(function (k) {
+        var m = doc.models[k]; return m.name + " " + m.version;
+      }).join(" · ") : "")]
+    ].filter(function (r) { return r[1]; });
+
+    $("#chain").innerHTML = rows.map(function (r) {
+      var mono = /obs:|RDS|Redis|ModelArts|^[0-9a-f]{16,}$/.test(String(r[1])) || r[0] === "报告签名";
+      return '<tr><td class="k">' + r[0] + '</td><td class="v' + (mono ? " mono" : "") + '">' + r[1] + "</td></tr>";
+    }).join("");
+  })();
+
+  /* ---------- 下一步 ---------- */
+  if (doc.tone === "danger") {
+    $("#nextNote").textContent = "先把原始文件保全下来（别删聊天记录），再按建议处置；报告可作为报警或申诉的辅助材料。";
+  } else if (doc.tone === "safe") {
+    $("#nextNote").textContent = "未见异常不代表可以放松警惕 —— 涉及转账仍应挂断后回拨核实。";
+  }
+
+  $("#export").addEventListener("click", function () {
+    if (window.__REPORT_ID__ && window.API) {
+      location.href = API.exportUrl(window.__REPORT_ID__);
+      return;
+    }
+    var payload = {
+      exported_at: new Date().toISOString(),
+      note: "演示环境导出，检测结果为模拟数据",
+      data: doc
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = doc.caseNo + ".json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  $("#feedback").addEventListener("click", function () {
+    if (!window.__REPORT_ID__ || !window.API) {
+      alert("反馈入口需要真实报告。");
+      return;
+    }
+    var note = window.prompt("补充说明（可留空）：", "");
+    if (note === null) return;
+    API.feedback(window.__REPORT_ID__, doc.verdict, note)
+      .then(function () { alert("反馈已提交。"); })
+      .catch(function (e) { alert("反馈提交失败：" + e.message); });
+  });
+})();
+</script>
+</body>
+</html>

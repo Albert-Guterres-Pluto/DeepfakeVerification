@@ -1,0 +1,175 @@
+{
+    "id":  "JW-20261213-6FB7",
+    "file":  {
+                 "kind":  "audio",
+                 "name":  "zh_female_hello.wav",
+                 "size":  209966,
+                 "type":  "audio/wav",
+                 "width":  null,
+                 "height":  null,
+                 "object":  "obs://verispect-evidence-923041/evidence/up_feadefb7a3bea3d8.wav",
+                 "sha256":  "56e1894e57e6042eb71eb59bc64497f3a6c76bebddec52356a4118328385b7ae",
+                 "duration":  6.56,
+                 "sizeLabel":  "205 KB",
+                 "resolution":  null,
+                 "durationLabel":  "00:06"
+             },
+    "mode":  "deep",
+    "risk":  "高风险",
+    "tone":  "danger",
+    "chain":  {
+                  "cache":  "Redis · task-progress（verdict 缓存未启用）",
+                  "object":  "obs://verispect-evidence-923041/evidence/up_feadefb7a3bea3d8.wav",
+                  "region":  "cn-north-4",
+                  "database":  "RDS for MySQL · verispect",
+                  "inference":  "remote · nii-yamagishilab/wav2vec-small-anti-deepfake",
+                  "retention":  "演示环境 24h / 生产环境 180d",
+                  "signature":  "3ac147359d017e83394062c81227b7e729d73a6e"
+              },
+    "score":  1,
+    "action":  "建议结合原始母带人工复核；当前阈值尚未正式校准，报告仅作辅助筛查。",
+    "caseNo":  "JW-20261213-6FB7",
+    "checks":  [
+                   {
+                       "key":  "模型",
+                       "value":  "nii-yamagishilab/wav2vec-small-anti-deepfake",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "分析范围",
+                       "value":  "整段音频（2 个模型窗口）",
+                       "status":  "warn"
+                   },
+                   {
+                       "key":  "分数方向",
+                       "value":  "higher_is_fake",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "校准",
+                       "value":  "实验阈值 0.70 / 0.35（待 A 正式校准）",
+                       "status":  "warn"
+                   },
+                   {
+                       "key":  "模型窗口",
+                       "value":  "2",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "SHA-256",
+                       "mono":  true,
+                       "value":  "56e1894e57e6042eb71eb59bc64497f3a6c76bebddec52356a4118328385b7ae",
+                       "status":  "pass"
+                   }
+               ],
+    "isDemo":  false,
+    "models":  {
+                   "audio":  {
+                                 "id":  "nii-yamagishilab/wav2vec-small-anti-deepfake",
+                                 "name":  "Remote Audio",
+                                 "task":  "音频反欺骗",
+                                 "version":  "remote"
+                             },
+                   "fusion":  {
+                                  "id":  "remote-fusion",
+                                  "name":  "Remote Adapter",
+                                  "task":  "本地适配器映射",
+                                  "version":  "v1"
+                              }
+               },
+    "modelId":  "nii-yamagishilab/wav2vec-small-anti-deepfake",
+    "reasons":  [
+                    {
+                        "title":  "真实模型评分",
+                        "value":  100,
+                        "detail":  "模型 nii-yamagishilab/wav2vec-small-anti-deepfake 返回 伪造分数 0.999987；数值越高越偏伪造。",
+                        "metric":  "伪造分数",
+                        "modality":  "音频",
+                        "severity":  "high"
+                    },
+                    {
+                        "title":  "窗口级时间定位",
+                        "value":  2,
+                        "detail":  "模型返回 2 个窗口分数，报告可按窗口定位到可疑区间；当前粒度是窗口级，不是逐帧级。",
+                        "metric":  "模型窗口数",
+                        "modality":  "元数据",
+                        "severity":  "pass"
+                    }
+                ],
+    "summary":  "真实模型返回音频伪造分数 1.0000（越高越可疑）。模型返回 2 个窗口，已标出超过实验阈值的窗口。当前使用实验阈值，尚未由 A 正式校准，结论仅供参考。",
+    "verdict":  "forged",
+    "evidence":  {
+                     "notes":  [
+                                   "真实远程模型结果",
+                                   "2 个模型窗口，窗口级时间定位"
+                               ],
+                     "frames":  [
+
+                                ],
+                     "generator":  "ffmpeg",
+                     "spectrogram":  {
+                                         "note":  "真实检材频谱图（ffmpeg 生成）",
+                                         "image":  "/evidence/JW-20261213-6FB7/spectrum.png",
+                                         "hotEnd":  0,
+                                         "hotStart":  0
+                                     }
+                 },
+    "feedback":  null,
+    "rawScore":  0.9999866485595704,
+    "sampleId":  null,
+    "segments":  [
+                     {
+                         "id":  "W1",
+                         "end":  6,
+                         "color":  "danger",
+                         "label":  "模型高可疑窗口",
+                         "score":  0.9999866485595704,
+                         "start":  0
+                     },
+                     {
+                         "id":  "W2",
+                         "end":  6.56,
+                         "color":  "danger",
+                         "label":  "模型高可疑窗口",
+                         "score":  0.9980103373527528,
+                         "start":  6
+                     }
+                 ],
+    "timeline":  [
+                     {
+                         "t":  0,
+                         "value":  0.9999866485595704
+                     },
+                     {
+                         "t":  6,
+                         "value":  0.9980103373527528
+                     }
+                 ],
+    "createdAt":  "2026-12-13T10:34:23.213Z",
+    "startedAt":  "2026-12-13T10:34:14.249Z",
+    "confidence":  1,
+    "modalities":  [
+                       {
+                           "en":  "AUDIO",
+                           "id":  "audio",
+                           "note":  "remote score 1.0000",
+                           "label":  "音频克隆",
+                           "score":  1,
+                           "value":  100,
+                           "status":  "danger",
+                           "weight":  1
+                       }
+                   ],
+    "calibration":  "provisional",
+    "completedAt":  "2026-12-13T10:34:23.213Z",
+    "processingMs":  8963,
+    "segmentCount":  2,
+    "verdictLabel":  "高度疑似伪造",
+    "verdictShort":  "伪造",
+    "analysisScope":  "整段音频（2 个模型窗口）",
+    "modelLatencyMs":  1636,
+    "scoreDirection":  "higher_is_fake",
+    "calibrationNote":  "实验阈值 0.70 / 0.35（待 A 正式校准）",
+    "fakeProbability":  100,
+    "confidencePercent":  100
+}

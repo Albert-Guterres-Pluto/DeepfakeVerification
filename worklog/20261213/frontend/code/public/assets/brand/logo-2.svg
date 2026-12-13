@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CautionDanger">
+  <title>CautionDanger · A 字牌</title>
+  <defs>
+    <pattern id="hz2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#FFC53D"/>
+      <rect width="4" height="8" fill="#14120F"/>
+    </pattern>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15" fill="#FFFFFF" stroke="#E6E0D7" stroke-width="1.5"/>
+  <path d="M21 42 L32 16 L43 42" fill="none" stroke="#14120F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 33.5 H38.5" stroke="#14120F" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="17" y="49" width="30" height="5" rx="1" fill="url(#hz2)"/>
+</svg>

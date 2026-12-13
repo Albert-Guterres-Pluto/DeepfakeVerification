@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/brand/logo-cd-1.svg">
+<title>模型能力 · 取证台</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("dfv.theme") || "light";
+    document.documentElement.setAttribute("data-theme", t);
+    if (localStorage.getItem("dfv.senior") === "1") {
+      document.documentElement.setAttribute("data-senior", "1");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <img class="brand-mark mark-day" src="assets/brand/logo-cd-1.svg" alt="CautionDanger">
+          <img class="brand-mark mark-night" src="assets/brand/logo-cd-3.svg" alt="">
+      <div>
+        <div class="brand-name">取证台</div>
+        <div class="brand-sub">DEEPFAKE FORENSICS</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">工作台</div>
+      <a href="index.html"><span class="dot"></span>检测中心</a>
+      <a href="history.html"><span class="dot"></span>检测记录</a>
+      <a class="active" href="model.html"><span class="dot"></span>模型能力</a>
+      <a href="cloud.html"><span class="dot"></span>云上架构</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="crumb">工作台<span>/</span><b>模型能力</b></div>
+      <span class="top-note">公益项目 · 免费使用 · 检测结果为模拟数据</span>
+      <div class="display-set top-tools">
+        <button class="disp-btn" id="themeBtn" type="button" aria-pressed="false">
+          <span class="ico">☾</span><span class="txt">黑夜模式</span>
+        </button>
+        <button class="disp-btn" id="seniorBtn" type="button" aria-pressed="false">
+          <span class="ico">大</span><span class="txt">老年模式</span>
+        </button>
+      </div>
+    </header>
+
+          <div class="main">
+
+      <div class="safety-bar" id="safetyBar">
+        <svg class="safety-ico" viewBox="0 0 24 24" width="17" height="17" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.6 L21.4 20.2 H2.6 Z"/>
+          <path d="M12 9.6 V14.2"/>
+          <circle cx="12" cy="17.4" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+
+        <span class="safety-text">接到陌生来电要求转账？先挂断，再用你自己保存的号码回拨核实。</span>
+        <button class="safety-close" type="button" aria-label="关闭提示">×</button>
+      </div>
+      <section class="hero">
+        <h1>它看得见什么，看不见什么。</h1>
+        <p>把能力的边界写清楚，比把数字写大更重要 —— 一个被误信的检测结果，可能比没有结果更危险。</p>
+      </section>
+
+      <section class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2>当前能力</h2>
+          <span class="hint">线索级，非鉴定级</span>
+        </div>
+        <table>
+          <tbody>
+            <tr><td style="width:26%;color:var(--dim)">检测模态</td><td class="nm">音频、视频、音视频联合</td></tr>
+            <tr><td style="color:var(--dim)">输出内容</td><td class="nm">伪造概率、可疑片段位置、可疑点类型、五阶段留痕</td></tr>
+            <tr><td style="color:var(--dim)">适用场景</td><td class="nm">可疑来电的事后复核与科普提醒</td></tr>
+            <tr><td style="color:var(--dim)">不适用</td><td class="nm">司法鉴定、身份认定、平台自动封禁</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2>评测指标</h2>
+          <span class="hint">尚未完成系统评测</span>
+        </div>
+        <div class="metric-grid" id="metrics"></div>
+        <div class="note">
+          上表数值为空 = <b>尚未完成系统评测</b>。本项目不对精度作任何承诺，
+          也不在材料中使用未经实测的数字。评测完成后数值会在这里更新，并附复现脚本路径。
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:16px">
+        <div class="card-head">
+          <h2>模型构成</h2>
+          <span class="hint">版本与权重取自接口返回</span>
+        </div>
+        <table>
+          <thead><tr><th>环节</th><th>模型</th><th>版本</th><th>负责什么</th><th>融合权重</th></tr></thead>
+          <tbody id="models"></tbody>
+        </table>
+        <div class="note">
+          四路分数加权后得到综合伪造概率，权重由融合模型给出，不是页面写死的常数。
+        </div>
+      </section>
+
+      <div class="grid" style="align-items:start">
+        <section class="card">
+          <div class="card-head">
+            <h2>数据集</h2>
+            <span class="hint">公开数据 + 自建合成</span>
+          </div>
+          <table>
+            <thead><tr><th>数据集</th><th>用途</th><th>模态</th><th>许可</th></tr></thead>
+            <tbody id="datasets"></tbody>
+          </table>
+          <div class="note">
+            原始数据不进代码仓库，只保存清单与校验值；下载需遵守各自许可条款。
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>已知局限</h2>
+            <span class="hint">请务必读完</span>
+          </div>
+          <ul class="limits">
+            <li>只能识别训练中见过的伪造类型，对新出现的合成方法可能完全失效。</li>
+            <li>通话压缩、强噪声、低码率会显著削弱音频分支的判断力。</li>
+            <li>强光、遮挡、低帧率视频会让视觉分支的伪影证据变得不可靠。</li>
+            <li>“未检测到明显合成痕迹”不等于真实，假阴性存在现实风险。</li>
+            <li>结果仅供参考，不能作为判断对方身份的依据；涉及转账请挂断后回拨本人号码。</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="note" style="margin-top:16px">
+        本项目为公益性质，面向反诈宣传与科普，不提供任何形式的身份认证服务。
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/ui.js"></script>
+<script>
+(function () {
+  $("#metrics").innerHTML = METRICS.map(function (m) {
+    return '<div class="metric">' +
+      '<div class="k">' + m.k + '</div>' +
+      '<div class="v">' + (m.v === null ? "待测" : m.v) + '</div>' +
+      '<div class="d">' + m.d + '</div>' +
+      '</div>';
+  }).join("");
+
+  $("#models").innerHTML = MODELS.map(function (m) {
+    return '<tr>' +
+      '<td class="nm">' + m.role + '</td>' +
+      '<td>' + m.name + '</td>' +
+      '<td class="mono">' + m.version + '</td>' +
+      '<td>' + m.task + '</td>' +
+      '<td class="mono">' + (m.weight * 100).toFixed(0) + '%</td>' +
+      '</tr>';
+  }).join("");
+
+  $("#datasets").innerHTML = DATASETS.map(function (d) {
+    return '<tr>' +
+      '<td class="nm">' + d.name + '</td>' +
+      '<td>' + d.use + '</td>' +
+      '<td>' + d.modality + '</td>' +
+      '<td>' + d.license + '<br><span style="color:var(--dim);font-size:11.5px">' + d.status + '</span></td>' +
+      '</tr>';
+  }).join("");
+})();
+</script>
+</body>
+</html>

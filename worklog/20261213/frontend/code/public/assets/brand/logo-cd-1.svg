@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CautionDanger">
+  <title>CautionDanger · CD 并排</title>
+  <defs>
+    <pattern id="hzc1" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#FFC53D"/>
+      <rect width="4" height="8" fill="#14120F"/>
+    </pattern>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15" fill="#FFFFFF" stroke="#E6E0D7" stroke-width="1.5"/>
+  <!-- C：圆心 25.5 / 30.5，半径 8.4，右侧开口 ±58° -->
+  <path d="M29.95 23.38 A8.4 8.4 0 1 0 29.95 37.62"
+        fill="none" stroke="#14120F" stroke-width="4.2" stroke-linecap="butt"/>
+  <!-- D：竖线 + 右半圆 -->
+  <path d="M38.5 20.9 V40.1" fill="none" stroke="#14120F" stroke-width="4.2" stroke-linecap="butt"/>
+  <path d="M38.5 20.9 A8.4 8.4 0 0 1 38.5 40.1" fill="none" stroke="#14120F" stroke-width="4.2" stroke-linecap="butt"/>
+  <rect x="17" y="48" width="30" height="5" rx="1" fill="url(#hzc1)"/>
+</svg>

@@ -1,0 +1,274 @@
+{
+    "id":  "JW-20261213-ADF5",
+    "file":  {
+                 "kind":  "video",
+                 "name":  "hard-fake1.mp4",
+                 "size":  8723328,
+                 "type":  "video/mp4",
+                 "width":  null,
+                 "height":  null,
+                 "object":  "obs://verispect-evidence-923041/evidence/up_7c492186d5cd7269.mp4",
+                 "sha256":  "9eff5c1e8f55b94b32a56c0fa0f61855ee75eabf0d2e6183af5829169ebbc30b",
+                 "duration":  82.125,
+                 "sizeLabel":  "8.3 MB",
+                 "resolution":  null,
+                 "durationLabel":  "01:22"
+             },
+    "mode":  "deep",
+    "risk":  "中风险",
+    "tone":  "warn",
+    "audio":  {
+                  "error":  null,
+                  "modelId":  "nii-yamagishilab/wav2vec-small-anti-deepfake",
+                  "verdict":  "authentic",
+                  "windows":  14,
+                  "rawScore":  0.02229582890868187,
+                  "latencyMs":  8144,
+                  "verdictShort":  "真实",
+                  "fakeProbability":  2.2
+              },
+    "chain":  {
+                  "cache":  "Redis · task-progress（verdict 缓存未启用）",
+                  "object":  "obs://verispect-evidence-923041/evidence/up_7c492186d5cd7269.mp4",
+                  "region":  "cn-north-4",
+                  "database":  "RDS for MySQL · verispect",
+                  "inference":  "remote · D3/XCLIP-16",
+                  "retention":  "演示环境 24h / 生产环境 180d",
+                  "signature":  "db36943103659edd059a86f2255b973539e95da6"
+              },
+    "score":  0.5928,
+    "action":  "音频与视频结论冲突，不能直接判真或判假；建议人工复核两路原始证据。",
+    "caseNo":  "JW-20261213-ADF5",
+    "checks":  [
+                   {
+                       "key":  "模型",
+                       "value":  "D3/XCLIP-16",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "分析范围",
+                       "value":  "视频窗口（14 个模型窗口）",
+                       "status":  "warn"
+                   },
+                   {
+                       "key":  "分数方向",
+                       "value":  "lower_is_suspicious",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "校准",
+                       "value":  "实验三段阈值：fake\u003c=1，suspicious 中间，real\u003e=4（待 A 正式校准）；音频阈值 0.70/0.35",
+                       "status":  "warn"
+                   },
+                   {
+                       "key":  "模型窗口",
+                       "value":  "14",
+                       "status":  "pass"
+                   },
+                   {
+                       "key":  "SHA-256",
+                       "mono":  true,
+                       "value":  "9eff5c1e8f55b94b32a56c0fa0f61855ee75eabf0d2e6183af5829169ebbc30b",
+                       "status":  "pass"
+                   }
+               ],
+    "isDemo":  false,
+    "models":  {
+                   "audio":  {
+                                 "id":  "nii-yamagishilab/wav2vec-small-anti-deepfake",
+                                 "name":  "Remote Audio",
+                                 "task":  "视频音轨反欺骗",
+                                 "version":  "remote"
+                             },
+                   "video":  {
+                                 "id":  "D3/XCLIP-16",
+                                 "name":  "Remote Video",
+                                 "task":  "视频伪造检测",
+                                 "version":  "remote"
+                             },
+                   "fusion":  {
+                                  "id":  "remote-fusion",
+                                  "name":  "Remote Adapter",
+                                  "task":  "本地适配器映射",
+                                  "version":  "v1"
+                              }
+               },
+    "modelId":  "D3/XCLIP-16",
+    "reasons":  [
+                    {
+                        "title":  "真实模型评分",
+                        "value":  59,
+                        "detail":  "模型 D3/XCLIP-16 返回 patch-weighted D3 分数 0.844092；数值越低越偏伪造。",
+                        "metric":  "可疑度",
+                        "modality":  "视觉",
+                        "severity":  "medium"
+                    },
+                    {
+                        "title":  "音频分支评分",
+                        "value":  2,
+                        "detail":  "从视频抽取音轨后，音频模型返回伪造分数 0.022296（越高越可疑），判定为真实。",
+                        "metric":  "音频伪造分数",
+                        "modality":  "音频",
+                        "severity":  "pass"
+                    },
+                    {
+                        "title":  "窗口级时间定位",
+                        "value":  14,
+                        "detail":  "模型返回 14 个窗口分数，报告可按窗口定位到可疑区间；当前粒度是窗口级，不是逐帧级。",
+                        "metric":  "模型窗口数",
+                        "modality":  "元数据",
+                        "severity":  "pass"
+                    }
+                ],
+    "summary":  "真实视频模型返回 patch-weighted D3 分数 0.8441（越低越可疑）。视频返回 14 个窗口，低于实验阈值的窗口已标出。 同时抽取音轨，音频伪造分数 0.0223（越高越可疑）。阈值均为实验值，结论仅作辅助筛查。",
+    "verdict":  "suspicious",
+    "evidence":  {
+                     "notes":  [
+                                   "真实远程模型结果",
+                                   "14 个模型窗口，窗口级时间定位",
+                                   "视频为窗口级分数，不是逐帧定位",
+                                   "真实检材抽帧 2 张"
+                               ],
+                     "frames":  [
+                                    {
+                                        "heat":  0.2110229730606079,
+                                        "time":  75,
+                                        "image":  "/evidence/JW-20261213-ADF5/frame-1.jpg",
+                                        "index":  1,
+                                        "label":  "模型低分可疑窗口"
+                                    },
+                                    {
+                                        "heat":  0.24249981343746185,
+                                        "time":  80.06,
+                                        "image":  "/evidence/JW-20261213-ADF5/frame-2.jpg",
+                                        "index":  2,
+                                        "label":  "模型低分可疑窗口"
+                                    }
+                                ],
+                     "generator":  "ffmpeg",
+                     "spectrogram":  {
+                                         "note":  "视频音轨频谱图",
+                                         "image":  "/evidence/JW-20261213-ADF5/spectrum.png",
+                                         "hotEnd":  0,
+                                         "hotStart":  0
+                                     }
+                 },
+    "feedback":  null,
+    "rawScore":  0.8440918922424316,
+    "sampleId":  null,
+    "segments":  [
+                     {
+                         "id":  "V1",
+                         "end":  78,
+                         "color":  "danger",
+                         "label":  "模型低分可疑窗口",
+                         "score":  0.2110229730606079,
+                         "start":  72
+                     },
+                     {
+                         "id":  "V2",
+                         "end":  82.125,
+                         "color":  "danger",
+                         "label":  "模型低分可疑窗口",
+                         "score":  0.24249981343746185,
+                         "start":  78
+                     }
+                 ],
+    "timeline":  [
+                     {
+                         "t":  0,
+                         "value":  0.8565617203712463
+                     },
+                     {
+                         "t":  6,
+                         "value":  0.8006182312965393
+                     },
+                     {
+                         "t":  12,
+                         "value":  1
+                     },
+                     {
+                         "t":  18,
+                         "value":  1
+                     },
+                     {
+                         "t":  24,
+                         "value":  1
+                     },
+                     {
+                         "t":  30,
+                         "value":  1
+                     },
+                     {
+                         "t":  36,
+                         "value":  1
+                     },
+                     {
+                         "t":  42,
+                         "value":  0.7024518251419067
+                     },
+                     {
+                         "t":  48,
+                         "value":  0.906785011291504
+                     },
+                     {
+                         "t":  54,
+                         "value":  1
+                     },
+                     {
+                         "t":  60,
+                         "value":  0.7772977352142334
+                     },
+                     {
+                         "t":  66,
+                         "value":  1
+                     },
+                     {
+                         "t":  72,
+                         "value":  0.2110229730606079
+                     },
+                     {
+                         "t":  78,
+                         "value":  0.24249981343746185
+                     }
+                 ],
+    "createdAt":  "2026-12-13T10:43:25.994Z",
+    "startedAt":  "2026-12-13T10:42:52.412Z",
+    "audioError":  null,
+    "confidence":  0.5928,
+    "modalities":  [
+                       {
+                           "en":  "VISUAL",
+                           "id":  "video",
+                           "note":  "patch D3 0.8441",
+                           "label":  "视觉伪造",
+                           "score":  0.9,
+                           "value":  90,
+                           "status":  "danger",
+                           "weight":  0.65
+                       },
+                       {
+                           "en":  "AUDIO",
+                           "id":  "audio",
+                           "note":  "remote score 0.0223",
+                           "label":  "音频克隆",
+                           "score":  0.022,
+                           "value":  2,
+                           "status":  "safe",
+                           "weight":  0.35
+                       }
+                   ],
+    "calibration":  "provisional",
+    "completedAt":  "2026-12-13T10:43:25.994Z",
+    "processingMs":  33581,
+    "segmentCount":  2,
+    "verdictLabel":  "疑似伪造（音视频结论冲突）",
+    "verdictShort":  "疑似",
+    "analysisScope":  "视频窗口（14 个模型窗口）",
+    "audioRawScore":  0.02229582890868187,
+    "modelLatencyMs":  9045,
+    "scoreDirection":  "lower_is_suspicious",
+    "calibrationNote":  "实验三段阈值：fake\u003c=1，suspicious 中间，real\u003e=4（待 A 正式校准）；音频阈值 0.70/0.35",
+    "fakeProbability":  59.3,
+    "confidencePercent":  59.3
+}

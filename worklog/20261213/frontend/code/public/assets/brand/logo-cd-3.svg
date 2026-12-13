@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CautionDanger">
+  <title>CautionDanger · CD 反白</title>
+  <defs>
+    <pattern id="hzc3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#FFC53D"/>
+      <rect width="4" height="8" fill="#14120F"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#14120F"/>
+  <path d="M29.95 23.38 A8.4 8.4 0 1 0 29.95 37.62"
+        fill="none" stroke="#F4F1EC" stroke-width="4.2" stroke-linecap="butt"/>
+  <path d="M38.5 20.9 V40.1" fill="none" stroke="#F4F1EC" stroke-width="4.2" stroke-linecap="butt"/>
+  <path d="M38.5 20.9 A8.4 8.4 0 0 1 38.5 40.1" fill="none" stroke="#F4F1EC" stroke-width="4.2" stroke-linecap="butt"/>
+  <rect x="17" y="48" width="30" height="5" rx="1" fill="url(#hzc3)"/>
+</svg>

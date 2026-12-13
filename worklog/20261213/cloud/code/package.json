@@ -1,0 +1,22 @@
+{
+  "name": "verispect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "鉴微 VeriSpect · 多模态音视频伪造鉴别平台",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "health": "node scripts/health-check.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "esdk-obs-nodejs": "^3.26.10",
+    "ioredis": "^5.4.1",
+    "mysql2": "^3.11.0"
+  }
+}
