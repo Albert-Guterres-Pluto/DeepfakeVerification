@@ -112,10 +112,13 @@ test('model risk fields are preserved on audio report and windows', () => {
     elapsedMs: 100,
     startedAt: new Date().toISOString(),
   });
-  assert.equal(report.riskLevel, 'medium');
-  assert.equal(report.riskScore, 0.5);
-  assert.equal(report.risk_level, 'medium');
-  assert.equal(report.risk_score, 0.5);
-  assert.equal(report.timeline[0].riskScore, 0.5);
-  assert.equal(report.timeline[0].risk_level, 'medium');
+  assert.equal(report.riskLevel, 'low');
+  assert.equal(report.riskScore, 0.1);
+  assert.equal(report.risk_level, 'low');
+  assert.equal(report.risk_score, 0.1);
+  assert.equal(report.modelRiskScore, 0.5);
+  assert.equal(report.modelRiskLevel, 'medium');
+  assert.equal(report.timeline[0].riskScore, 0.1);
+  assert.equal(report.timeline[0].risk_level, 'low');
+  assert.equal(report.timeline[0].modelRiskScore, 0.5);
 });

@@ -256,14 +256,17 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   const audioRawScore = audioData && Number.isFinite(Number(audioData.score)) ? Number(audioData.score) : null;
   const audioProbability = audioRawScore === null ? null : Math.max(0, Math.min(1, audioRawScore));
   const audioFallbackRisk = audioProbability === null ? null : audioRiskFor(audioProbability);
-  const audioRisk = audioProbability === null ? null : normalizeRiskScore(audioData.risk_score, audioFallbackRisk);
-  const audioRiskLevel = audioProbability === null ? null : normalizeRiskLevel(audioData.risk_level, audioRisk);
+  const audioModelRisk = audioProbability === null ? null : normalizeRiskScore(audioData.risk_score, null);
+  const audioRisk = audioFallbackRisk;
+  const audioRiskLevel = audioProbability === null ? null : riskLevelFor(audioRisk);
   const audioMeta = audioProbability === null ? null : {
     ...verdictFor(audioRisk),
     fakeProbability: audioRisk,
     rawScore: audioProbability,
     riskScore: audioRisk,
     riskLevel: audioRiskLevel,
+    modelRiskScore: audioModelRisk,
+    modelRiskLevel: audioData.risk_level || null,
   };
 
   let fakeProbability;
@@ -276,12 +279,12 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
   let effectiveRiskScore = null;
   let effectiveRiskLevel = null;
   if (kind === 'audio') {
-    const fallbackRisk = audioRiskFor(rawScore);
-    const audioRiskScore = normalizeRiskScore(data.risk_score, fallbackRisk);
-    const audioRiskLevel = normalizeRiskLevel(data.risk_level, audioRiskScore);
+    const audioRiskScore = audioRiskFor(rawScore);
+    const audioRiskLevel = riskLevelFor(audioRiskScore);
+    const modelRiskScore = normalizeRiskScore(data.risk_score, null);
     fakeProbability = audioRiskScore;
     scoreDirection = 'higher_is_fake';
-    calibration = '实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（待正式校准）';
+    calibration = '实验阈值：score < 0.35 → risk 0.1，0.35–0.70 → risk 0.5，score >= 0.70 → risk 0.9（BFF 按原始分计算）';
     const windows = Array.isArray(data.windows)
       ? data.windows
           .map((item) => ({
@@ -293,11 +296,13 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
           }))
           .filter((item) => Number.isFinite(item.start) && Number.isFinite(item.end) && Number.isFinite(item.score))
           .map((item) => {
-            const riskScore = normalizeRiskScore(item.risk_score, audioRiskFor(item.score));
+            const riskScore = audioRiskFor(item.score);
             return {
               ...item,
               riskScore,
-              riskLevel: normalizeRiskLevel(item.risk_level, riskScore),
+              riskLevel: riskLevelFor(riskScore),
+              modelRiskScore: normalizeRiskScore(item.risk_score, null),
+              modelRiskLevel: item.risk_level || null,
             };
           })
       : [];
@@ -309,6 +314,8 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
       riskScore: item.riskScore,
       risk_level: item.riskLevel,
       risk_score: item.riskScore,
+      modelRiskScore: item.modelRiskScore,
+      modelRiskLevel: item.modelRiskLevel,
     }));
     segments = windows
       .filter((item) => item.riskScore >= 0.7)
@@ -349,11 +356,13 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
           }))
           .filter((item) => Number.isFinite(item.start) && Number.isFinite(item.end) && Number.isFinite(item.score))
           .map((item) => {
-            const riskScore = normalizeRiskScore(item.risk_score, videoRiskFor(item.score, fakeThreshold, realThreshold));
+            const riskScore = videoRiskFor(item.score, fakeThreshold, realThreshold);
             return {
               ...item,
               riskScore,
-              riskLevel: normalizeRiskLevel(item.risk_level, riskScore),
+              riskLevel: riskLevelFor(riskScore),
+              modelRiskScore: normalizeRiskScore(item.risk_score, null),
+              modelRiskLevel: item.risk_level || null,
             };
           })
       : [];
@@ -365,6 +374,8 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
       riskScore: item.riskScore,
       risk_level: item.riskLevel,
       risk_score: item.riskScore,
+      modelRiskScore: item.modelRiskScore,
+      modelRiskLevel: item.modelRiskLevel,
     }));
     segments = windows
       .filter((item) => item.riskScore >= 0.7)
@@ -382,17 +393,19 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
       }));
 
     const fallbackVideoRisk = videoRiskFor(rawScore, fakeThreshold, realThreshold);
-    effectiveRiskScore = normalizeRiskScore(data.risk_score, fallbackVideoRisk);
-    effectiveRiskLevel = normalizeRiskLevel(data.risk_level, effectiveRiskScore);
+    effectiveRiskScore = fallbackVideoRisk;
+    effectiveRiskLevel = riskLevelFor(effectiveRiskScore);
     videoMeta = {
       ...verdictFor(effectiveRiskScore),
       fakeProbability: effectiveRiskScore,
       riskScore: effectiveRiskScore,
       riskLevel: effectiveRiskLevel,
+      modelRiskScore: normalizeRiskScore(data.risk_score, null),
+      modelRiskLevel: data.risk_level || null,
     };
     fakeProbability = effectiveRiskScore;
     scoreDirection = 'lower_is_suspicious';
-    calibration = `实验三段阈值：fake<=${fakeThreshold}，suspicious 中间，real>=${realThreshold}（待正式校准）${audioMeta ? '；音频阈值 0.70/0.35' : '；未取得音轨'}`;
+    calibration = `实验三段阈值：fake<=${fakeThreshold}，suspicious 中间，real>=${realThreshold}（BFF 按原始分计算；待正式校准）${audioMeta ? '；音频阈值 0.70/0.35' : '；未取得音轨'}`;
     scope = windows.length ? `视频窗口（${windows.length} 个模型窗口）` : '整段视频';
   }
 
@@ -543,6 +556,10 @@ function buildReport({ meta, kind, duration, data, audioData, audioError, elapse
     risk_level: riskLevelFor(fakeProbability),
     riskScore: Number(fakeProbability.toFixed(4)),
     risk_score: Number(fakeProbability.toFixed(4)),
+    modelRiskScore: normalizeRiskScore(data.risk_score, null),
+    modelRiskLevel: data.risk_level || null,
+    model_risk_score: normalizeRiskScore(data.risk_score, null),
+    model_risk_level: data.risk_level || null,
     rawScore,
     scoreLabel: '综合风险分',
     score: Number(fakeProbability.toFixed(4)),
