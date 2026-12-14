@@ -12,6 +12,31 @@ copy .env.example .env
 npm start
 ```
 
+## 一键本地演示
+
+双击：
+
+```text
+app\start-demo.bat
+```
+
+按提示输入：
+
+```text
+MODEL_API_BASE
+MODEL_API_TOKEN
+```
+
+脚本会：
+
+1. 检查 `/openapi.json`
+2. 设置 `remote` + `json` 本地模式
+3. 启动 BFF
+4. 等 health 出现 `inference=remote`
+5. 打开浏览器
+
+不需要 RDS、Redis、OBS。
+
 默认：
 
 ```text
